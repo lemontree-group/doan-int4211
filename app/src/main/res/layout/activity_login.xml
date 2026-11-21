@@ -35,7 +35,13 @@
         android:padding="16dp"
         android:background="@android:drawable/editbox_background_normal"
         android:layout_marginBottom="24dp" />
-
+    <CheckBox
+        android:id="@+id/chkRemember"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ghi nhớ mật khẩu"
+        android:textSize="14sp"
+        android:textColor="#333333" />
     <Button
         android:id="@+id/btnLogin"
         android:layout_width="match_parent"
