@@ -26,22 +26,41 @@
         android:background="@android:drawable/editbox_background_normal"
         android:layout_marginBottom="16dp" />
 
-    <EditText
-        android:id="@+id/edtPassword"
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Mật khẩu"
-        android:inputType="textPassword"
-        android:padding="16dp"
-        android:background="@android:drawable/editbox_background_normal"
-        android:layout_marginBottom="24dp" />
+        android:layout_marginBottom="16dp">
+
+        <EditText
+            android:id="@+id/edtPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Mật khẩu"
+            android:inputType="textPassword"
+            android:padding="16dp"
+            android:paddingEnd="48dp"
+            android:background="@android:drawable/editbox_background_normal" />
+
+        <ImageView
+            android:id="@+id/btnTogglePassword"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="14dp"
+            android:contentDescription="Hiện hoặc ẩn mật khẩu"
+            android:src="@android:drawable/ic_menu_view" />
+    </RelativeLayout>
+
     <CheckBox
         android:id="@+id/chkRemember"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Ghi nhớ mật khẩu"
         android:textSize="14sp"
-        android:textColor="#333333" />
+        android:textColor="#333333"
+        android:layout_marginBottom="16dp" />
+
     <Button
         android:id="@+id/btnLogin"
         android:layout_width="match_parent"
