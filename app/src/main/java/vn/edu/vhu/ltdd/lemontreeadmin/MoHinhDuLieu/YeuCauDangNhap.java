@@ -1,19 +1,17 @@
 package vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu;
 
+import com.google.gson.annotations.SerializedName;
+
 public class YeuCauDangNhap {
-    private String username;
-    private String password;
 
-    public YeuCauDangNhap(String username, String password) {
-        this.username = username;
-        this.password = password;
-    }
+    @SerializedName("tenDangNhap")
+    private String tenDangNhap;
 
-    public String getUsername() {
-        return username;
-    }
+    @SerializedName("matKhau")
+    private String matKhau;
 
-    public String getPassword() {
-        return password;
+    public YeuCauDangNhap(String tenDangNhap, String matKhau) {
+        this.tenDangNhap = tenDangNhap;
+        this.matKhau = matKhau;
     }
 }

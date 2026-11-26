@@ -16,7 +16,6 @@ import retrofit2.Callback;
 import retrofit2.Response;
 import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.CauHinhApiClient;
 import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.GiaoDienApi;
-import vn.edu.vhu.ltdd.lemontreeadmin.MainActivity;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiDangNhap;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauDangNhap;
 import vn.edu.vhu.ltdd.lemontreeadmin.R;

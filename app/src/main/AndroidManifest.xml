@@ -13,7 +13,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.LemonTreeAdmin">
 
-        <!-- 1. Khai báo LoginActivity và đặt làm màn hình mở đầu (MAIN) -->
         <activity
             android:name=".GiaoDienNguoiDung.LoginActivity"
             android:exported="true">
@@ -23,16 +22,22 @@
             </intent-filter>
         </activity>
 
-        <!-- 2. Khai báo MainActivity (màn hình chính sau khi đăng nhập thành công) -->
         <activity
-            android:name=".MainActivity"
+            android:name=".GiaoDienNguoiDung.MainActivity"
             android:exported="false" />
+
         <activity
             android:name=".GiaoDienNguoiDung.QuanLyNhaMayActivity"
             android:exported="false" />
+
         <activity
             android:name=".GiaoDienNguoiDung.QuanLyMonAnActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".GiaoDienNguoiDung.ChotSuatActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

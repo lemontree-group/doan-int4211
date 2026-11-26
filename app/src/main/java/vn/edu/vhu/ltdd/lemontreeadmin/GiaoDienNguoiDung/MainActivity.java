@@ -1,11 +1,11 @@
-package vn.edu.vhu.ltdd.lemontreeadmin;
+package vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
-
+import vn.edu.vhu.ltdd.lemontreeadmin.R;
 import androidx.appcompat.app.AppCompatActivity;
 
 import vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung.ChotSuatActivity;
