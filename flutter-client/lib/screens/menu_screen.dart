@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/menu_service.dart';
+import '../services/registration_service.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
@@ -11,6 +12,58 @@ class MenuScreen extends StatefulWidget {
 
 class _MenuScreenState extends State<MenuScreen> {
   final MenuService _menuService = MenuService();
+  final RegistrationService _registrationService = RegistrationService();
+
+  Future<void> _registerMeal(int maMenu, String loaiSuat) async {
+  final mealName = loaiSuat == 'CHAY' ? 'suất ăn chay' : 'suất ăn thường';
+
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Xác nhận đăng ký'),
+      content: Text('Bạn có chắc chắn muốn đăng ký $mealName không?'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Quay lại'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Xác nhận'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true || !mounted) return;
+
+  try {
+    final result = await _registrationService.createRegistration(
+      maMenu: maMenu,
+      loaiSuat: loaiSuat,
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result['message']?.toString() ?? 'Đăng ký suất ăn thành công!',
+        ),
+        backgroundColor: Colors.green,
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(e.toString().replaceFirst('Exception: ', '')),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+}
 
   List<Map<String, dynamic>> _menus = [];
   bool _isLoading = true;
@@ -237,7 +290,7 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
-  Widget _buildMealGroup(String type, List<dynamic> meals) {
+  Widget _buildMealGroup(int maMenu, String type, List<dynamic> meals) {
     if (meals.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -271,6 +324,26 @@ class _MenuScreenState extends State<MenuScreen> {
         ...meals.map((meal) {
           return _buildMealCard(Map<String, dynamic>.from(meal as Map));
         }),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => _registerMeal(maMenu, type),
+              icon: const Icon(Icons.check_circle_outline),
+              label: Text(
+                isVegetarian
+                ? 'Đăng ký suất ăn chay'
+                : 'Đăng ký suất ăn thường',
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: isVegetarian ? Colors.green : Colors.orange,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -326,9 +399,9 @@ class _MenuScreenState extends State<MenuScreen> {
           ),
         ),
 
-        _buildMealGroup('THUONG', mealTypes['THUONG'] as List<dynamic>? ?? []),
+        _buildMealGroup(int.parse(menu['ma_menu'].toString()), 'THUONG', mealTypes['THUONG'] as List<dynamic>? ?? []),
 
-        _buildMealGroup('CHAY', mealTypes['CHAY'] as List<dynamic>? ?? []),
+        _buildMealGroup(int.parse(menu['ma_menu'].toString()), 'CHAY', mealTypes['CHAY'] as List<dynamic>? ?? []),
       ],
     );
   }

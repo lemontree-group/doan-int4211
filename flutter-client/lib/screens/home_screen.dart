@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'menu_screen.dart';
+import 'registration_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final Map<String, dynamic> user;
@@ -50,6 +51,26 @@ class HomeScreen extends StatelessWidget {
                   },
                   icon: const Icon(Icons.restaurant_menu),
                   label: const Text('Xem thực đơn'),
+                ),
+              ),
+                            const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const RegistrationScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.receipt_long),
+                  label: const Text('Đăng ký của tôi'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ),
             ],

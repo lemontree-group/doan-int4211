@@ -1,4 +1,3 @@
-
 class ApiConfig {
   static const String baseUrl =
       'https://doan-int4211-api.onrender.com';
@@ -11,4 +10,7 @@ class ApiConfig {
 
   static const String menus =
       '/api/menus';
+
+  static const String registration =
+      '/api/registrations';
 }
