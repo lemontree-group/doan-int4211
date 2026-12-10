@@ -66,6 +66,50 @@ class AuthService {
     return jsonDecode(userJson) as Map<String, dynamic>;
   }
 
+
+  // Kiểm tra và khôi phục phiên đăng nhập
+  Future<Map<String, dynamic>?> restoreSession() async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      return null;
+    }
+
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.currentUser}',
+    );
+
+    final response = await http.get(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200 && data['success'] == true) {
+      final user = await getUser();
+
+      if (user == null) {
+        await logout();
+        return null;
+      }
+
+      return user;
+    }
+
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      await logout();
+      return null;
+    }
+
+    throw Exception(
+      data['message'] ?? 'Không thể xác thực phiên đăng nhập.',
+    );
+  }
+
   // Đăng xuất
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
