@@ -10,11 +10,22 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 import vn.edu.vhu.ltdd.lemontreeadmin.Adapter.MonAnAdapter;
+import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.CauHinhApiClient;
+import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.GiaoDienApi;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.MonAn;
+import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTrangThaiSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.R;
+import android.text.TextUtils;
+
+import androidx.annotation.NonNull;
+import android.widget.Toast;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiSuatAn;
 
 public class QuanLyMonAnActivity extends AppCompatActivity {
-
+    private GiaoDienApi giaoDienApi;
     private RecyclerView rvMonAn;
     private ProgressBar progressBar;
     private TextView tvTrong;
@@ -29,11 +40,15 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         rvMonAn = findViewById(R.id.rvMonAn);
         progressBar = findViewById(R.id.progressBarMonAn);
         tvTrong = findViewById(R.id.tvTrongMonAn);
-
+        giaoDienApi = CauHinhApiClient.getClient().create(GiaoDienApi.class);
         rvMonAn.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new MonAnAdapter(danhSachMonAn);
-        rvMonAn.setAdapter(adapter);
 
+
+        rvMonAn.setAdapter(adapter);
+        adapter.setOnDoiTrangThaiListener((monAn, trangThaiMoi) -> {
+            doiTrangThaiSuatAn(monAn.maMon, trangThaiMoi); // đổi monAn.id thành tên field mã suất ăn trong class MonAn nếu khác
+        });
+        adapter = new MonAnAdapter(danhSachMonAn);
         taiDuLieuMau();
     }
 
@@ -72,5 +87,35 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         progressBar.setVisibility(View.GONE);
         adapter.notifyDataSetChanged();
         tvTrong.setVisibility(danhSachMonAn.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+    private void doiTrangThaiSuatAn(int maSuatAn, boolean dangPhucVuMoi) {
+        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "");
+        if (TextUtils.isEmpty(token)) {
+            Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
+        YeuCauTrangThaiSuatAn body = new YeuCauTrangThaiSuatAn(dangPhucVuMoi);
+
+        giaoDienApi.capNhatTrangThaiSuatAn(authHeader, maSuatAn, body).enqueue(new Callback<PhanHoiSuatAn>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiSuatAn> call, @NonNull Response<PhanHoiSuatAn> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Toast.makeText(
+                            QuanLyMonAnActivity.this,
+                            dangPhucVuMoi ? "Đã bật phục vụ suất ăn" : "Đã tắt phục vụ suất ăn",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                } else {
+                    Toast.makeText(QuanLyMonAnActivity.this, "Lỗi cập nhật trạng thái: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiSuatAn> call, @NonNull Throwable t) {
+                Toast.makeText(QuanLyMonAnActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
