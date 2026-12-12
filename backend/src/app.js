@@ -6,6 +6,8 @@ const healthRoutes = require('./routes/health.routes');
 const menuRoutes = require('./routes/menu.routes');
 const registrationRoutes = require('./routes/registration.routes');
 const adminMenuRoutes = require('./routes/adminMenu.routes');
+const adminFactoryRoutes = require('./routes/adminFactory.routes');
+
 
 
 const notFound = require('./middleware/notFound');
@@ -33,6 +35,9 @@ app.use('/api/menus', menuRoutes);
 
 // API quản lý thực đơn (quyền admin)
 app.use('/api/admin/menus', adminMenuRoutes);
+
+// API quản lý nhà máy (quyền admin)
+app.use('/api/admin/factories', adminFactoryRoutes);
 
 // API quản lý đăng ký
 app.use('/api/registrations', registrationRoutes);
