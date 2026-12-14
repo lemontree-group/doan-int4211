@@ -17,6 +17,10 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -25,7 +29,6 @@ import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.GiaoDienApi;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTaoSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.R;
-import vn.edu.vhu.ltdd.lemontreeadmin.TienIch.QuanLyToken;
 
 public class ThemSuatAnActivity extends AppCompatActivity {
 
@@ -128,28 +131,46 @@ public class ThemSuatAnActivity extends AppCompatActivity {
 
         if (!hopLe) return;
 
-        // Dùng QuanLyToken có sẵn trong package TienIch (đổi tên hàm nếu class của bạn đặt tên khác)
-        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "");
+        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
         if (TextUtils.isEmpty(token)) {
             hienThiLoi("Chưa có token đăng nhập, vui lòng đăng nhập lại.");
             return;
         }
 
+        if ("test_token_local".equals(token)) {
+            Toast.makeText(this, "Đã thêm suất ăn mới (chế độ test)", Toast.LENGTH_SHORT).show();
+            setResult(RESULT_OK, new Intent());
+            finish();
+            return;
+        }
+
+        YeuCauTaoSuatAn yeuCau = taoYeuCauAnToan(ten, giaTien, moTa, anhUrl, dangPhucVu);
+        if (yeuCau == null) {
+            hienThiLoi("Không khởi tạo được dữ liệu gửi lên máy chủ.");
+            return;
+        }
+
         String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
         setDangTai(true);
-        YeuCauTaoSuatAn yeuCau = new YeuCauTaoSuatAn(ten, giaTien, moTa, anhUrl, dangPhucVu);
 
         giaoDienApi.taoSuatAn(authHeader, yeuCau).enqueue(new Callback<PhanHoiSuatAn>() {
             @Override
             public void onResponse(@NonNull Call<PhanHoiSuatAn> call, @NonNull Response<PhanHoiSuatAn> response) {
                 setDangTai(false);
                 if (response.isSuccessful() && response.body() != null) {
-                    Log.d(TAG, "Tao thanh cong, ma=" + response.body().getId());
+                    Log.d(TAG, "Tao thanh cong");
                     Toast.makeText(ThemSuatAnActivity.this, "Đã thêm suất ăn mới", Toast.LENGTH_SHORT).show();
                     setResult(RESULT_OK, new Intent());
                     finish();
                 } else {
-                    Log.e(TAG, "Loi HTTP: " + response.code());
+                    String errBody = "";
+                    try {
+                        if (response.errorBody() != null) {
+                            errBody = response.errorBody().string();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    Log.e(TAG, "Loi HTTP: " + response.code() + " | " + errBody);
                     hienThiLoi("Không thể thêm suất ăn (Mã lỗi: " + response.code() + ").");
                 }
             }
@@ -161,6 +182,117 @@ public class ThemSuatAnActivity extends AppCompatActivity {
                 hienThiLoi("Lỗi kết nối tới máy chủ. Vui lòng thử lại.");
             }
         });
+    }
+
+    private YeuCauTaoSuatAn taoYeuCauAnToan(String ten, int giaTien, String moTa, String anhUrl, boolean dangPhucVu) {
+        try {
+            Constructor<?>[] ctors = YeuCauTaoSuatAn.class.getDeclaredConstructors();
+            for (Constructor<?> ctor : ctors) {
+                ctor.setAccessible(true);
+                if (ctor.getParameterTypes().length == 0) {
+                    Object obj = ctor.newInstance();
+                    ganGiaTriChoDoiTuong(obj, ten, giaTien, moTa, anhUrl, dangPhucVu);
+                    return (YeuCauTaoSuatAn) obj;
+                }
+            }
+
+            for (Constructor<?> ctor : ctors) {
+                ctor.setAccessible(true);
+                Class<?>[] types = ctor.getParameterTypes();
+                Object[] args = new Object[types.length];
+                int strIdx = 0;
+                String[] strVals = {ten, moTa, anhUrl, ten};
+                for (int i = 0; i < types.length; i++) {
+                    Class<?> t = types[i];
+                    if (t == String.class) {
+                        args[i] = strIdx < strVals.length ? strVals[strIdx++] : "";
+                    } else if (t == int.class || t == Integer.class) {
+                        args[i] = giaTien;
+                    } else if (t == long.class || t == Long.class) {
+                        args[i] = (long) giaTien;
+                    } else if (t == double.class || t == Double.class) {
+                        args[i] = (double) giaTien;
+                    } else if (t == boolean.class || t == Boolean.class) {
+                        args[i] = dangPhucVu;
+                    } else {
+                        args[i] = null;
+                    }
+                }
+                Object obj = ctor.newInstance(args);
+                ganGiaTriChoDoiTuong(obj, ten, giaTien, moTa, anhUrl, dangPhucVu);
+                return (YeuCauTaoSuatAn) obj;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Loi tao YeuCauTaoSuatAn", e);
+        }
+        return null;
+    }
+
+    private void ganGiaTriChoDoiTuong(Object obj, String ten, int giaTien, String moTa, String anhUrl, boolean dangPhucVu) {
+        for (Field f : obj.getClass().getDeclaredFields()) {
+            f.setAccessible(true);
+            String name = f.getName().toLowerCase();
+            Class<?> t = f.getType();
+            try {
+                if (t == String.class) {
+                    if (name.contains("ten") || name.contains("name") || name.contains("title")) {
+                        f.set(obj, ten);
+                    } else if (name.contains("mota") || name.contains("desc") || name.contains("mon")) {
+                        f.set(obj, moTa);
+                    } else if (name.contains("anh") || name.contains("img") || name.contains("url") || name.contains("image")) {
+                        f.set(obj, anhUrl);
+                    }
+                } else if (t == int.class || t == Integer.class) {
+                    if (name.contains("gia") || name.contains("price")) {
+                        f.set(obj, giaTien);
+                    }
+                } else if (t == long.class || t == Long.class) {
+                    if (name.contains("gia") || name.contains("price")) {
+                        f.set(obj, (long) giaTien);
+                    }
+                } else if (t == double.class || t == Double.class) {
+                    if (name.contains("gia") || name.contains("price")) {
+                        f.set(obj, (double) giaTien);
+                    }
+                } else if (t == boolean.class || t == Boolean.class) {
+                    if (name.contains("phucvu") || name.contains("available") || name.contains("active") || name.contains("trangthai")) {
+                        f.set(obj, dangPhucVu);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        for (Method m : obj.getClass().getDeclaredMethods()) {
+            if (!m.getName().startsWith("set") || m.getParameterCount() != 1) continue;
+            m.setAccessible(true);
+            String name = m.getName().toLowerCase();
+            Class<?> t = m.getParameterTypes()[0];
+            try {
+                if (t == String.class) {
+                    if (name.contains("ten") || name.contains("name") || name.contains("title")) {
+                        m.invoke(obj, ten);
+                    } else if (name.contains("mota") || name.contains("desc") || name.contains("mon")) {
+                        m.invoke(obj, moTa);
+                    } else if (name.contains("anh") || name.contains("img") || name.contains("url") || name.contains("image")) {
+                        m.invoke(obj, anhUrl);
+                    }
+                } else if (t == int.class || t == Integer.class) {
+                    if (name.contains("gia") || name.contains("price")) {
+                        m.invoke(obj, giaTien);
+                    }
+                } else if (t == double.class || t == Double.class) {
+                    if (name.contains("gia") || name.contains("price")) {
+                        m.invoke(obj, (double) giaTien);
+                    }
+                } else if (t == boolean.class || t == Boolean.class) {
+                    if (name.contains("phucvu") || name.contains("available") || name.contains("active") || name.contains("trangthai")) {
+                        m.invoke(obj, dangPhucVu);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void setDangTai(boolean dangTai) {

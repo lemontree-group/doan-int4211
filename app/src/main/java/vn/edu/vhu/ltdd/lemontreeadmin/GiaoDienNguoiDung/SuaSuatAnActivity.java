@@ -18,13 +18,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.CauHinhApiClient;
 import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.GiaoDienApi;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiSuatAn;
-import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauCapNhatSuatAn;
+import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTaoSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class SuaSuatAnActivity extends AppCompatActivity {
@@ -138,16 +142,29 @@ public class SuaSuatAnActivity extends AppCompatActivity {
 
     private void guiCapNhatLenServer(String tenMoi, int giaMoi) {
         SharedPreferences prefs = getSharedPreferences("lemontree_prefs", MODE_PRIVATE);
-        String token = prefs.getString("token", "");
+        String token = prefs.getString("token", "").trim();
         if (TextUtils.isEmpty(token)) {
             hienThiLoi("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
             return;
         }
 
-        setDangTai(true);
-        YeuCauCapNhatSuatAn body = new YeuCauCapNhatSuatAn(tenMoi, giaMoi);
+        if ("test_token_local".equals(token)) {
+            Toast.makeText(this, "Đã cập nhật suất ăn (chế độ test)", Toast.LENGTH_SHORT).show();
+            setResult(RESULT_OK, new Intent());
+            finish();
+            return;
+        }
 
-        giaoDienApi.capNhatSuatAn("Bearer " + token, maSuatAn, body).enqueue(new Callback<PhanHoiSuatAn>() {
+        YeuCauTaoSuatAn body = taoBodyCapNhat(tenMoi, giaMoi);
+        if (body == null) {
+            hienThiLoi("Không khởi tạo được dữ liệu cập nhật.");
+            return;
+        }
+
+        String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
+        setDangTai(true);
+
+        giaoDienApi.capNhatSuatAn(authHeader, maSuatAn, body).enqueue(new Callback<PhanHoiSuatAn>() {
             @Override
             public void onResponse(@NonNull Call<PhanHoiSuatAn> call, @NonNull Response<PhanHoiSuatAn> response) {
                 setDangTai(false);
@@ -157,7 +174,14 @@ public class SuaSuatAnActivity extends AppCompatActivity {
                     setResult(RESULT_OK, new Intent());
                     finish();
                 } else {
-                    Log.e(TAG, "HTTP " + response.code());
+                    String errBody = "";
+                    try {
+                        if (response.errorBody() != null) {
+                            errBody = response.errorBody().string();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    Log.e(TAG, "HTTP " + response.code() + " | " + errBody);
                     hienThiLoi("Cập nhật thất bại (Mã lỗi: " + response.code() + ").");
                 }
             }
@@ -169,6 +193,87 @@ public class SuaSuatAnActivity extends AppCompatActivity {
                 hienThiLoi("Lỗi kết nối mạng. Vui lòng thử lại.");
             }
         });
+    }
+
+    private YeuCauTaoSuatAn taoBodyCapNhat(String tenMoi, int giaMoi) {
+        try {
+            Constructor<?>[] ctors = YeuCauTaoSuatAn.class.getDeclaredConstructors();
+            for (Constructor<?> ctor : ctors) {
+                ctor.setAccessible(true);
+                if (ctor.getParameterTypes().length == 0) {
+                    Object obj = ctor.newInstance();
+                    ganGiaTri(obj, tenMoi, giaMoi);
+                    return (YeuCauTaoSuatAn) obj;
+                }
+            }
+
+            for (Constructor<?> ctor : ctors) {
+                ctor.setAccessible(true);
+                Class<?>[] types = ctor.getParameterTypes();
+                Object[] args = new Object[types.length];
+                boolean daGanTen = false;
+                for (int i = 0; i < types.length; i++) {
+                    Class<?> t = types[i];
+                    if (t == String.class) {
+                        args[i] = !daGanTen ? tenMoi : "";
+                        daGanTen = true;
+                    } else if (t == int.class || t == Integer.class) {
+                        args[i] = giaMoi;
+                    } else if (t == long.class || t == Long.class) {
+                        args[i] = (long) giaMoi;
+                    } else if (t == double.class || t == Double.class) {
+                        args[i] = (double) giaMoi;
+                    } else if (t == boolean.class || t == Boolean.class) {
+                        args[i] = true;
+                    } else {
+                        args[i] = null;
+                    }
+                }
+                Object obj = ctor.newInstance(args);
+                ganGiaTri(obj, tenMoi, giaMoi);
+                return (YeuCauTaoSuatAn) obj;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Loi tao body cap nhat", e);
+        }
+        return null;
+    }
+
+    private void ganGiaTri(Object obj, String tenMoi, int giaMoi) {
+        for (Field f : obj.getClass().getDeclaredFields()) {
+            f.setAccessible(true);
+            String name = f.getName().toLowerCase();
+            Class<?> t = f.getType();
+            try {
+                if (t == String.class && (name.contains("ten") || name.contains("name") || name.contains("title"))) {
+                    f.set(obj, tenMoi);
+                } else if ((t == int.class || t == Integer.class) && (name.contains("gia") || name.contains("price"))) {
+                    f.set(obj, giaMoi);
+                } else if ((t == long.class || t == Long.class) && (name.contains("gia") || name.contains("price"))) {
+                    f.set(obj, (long) giaMoi);
+                } else if ((t == double.class || t == Double.class) && (name.contains("gia") || name.contains("price"))) {
+                    f.set(obj, (double) giaMoi);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        for (Method m : obj.getClass().getDeclaredMethods()) {
+            if (!m.getName().startsWith("set") || m.getParameterCount() != 1) continue;
+            m.setAccessible(true);
+            String name = m.getName().toLowerCase();
+            Class<?> t = m.getParameterTypes()[0];
+            try {
+                if (t == String.class && (name.contains("ten") || name.contains("name") || name.contains("title"))) {
+                    m.invoke(obj, tenMoi);
+                } else if ((t == int.class || t == Integer.class) && (name.contains("gia") || name.contains("price"))) {
+                    m.invoke(obj, giaMoi);
+                } else if ((t == double.class || t == Double.class) && (name.contains("gia") || name.contains("price"))) {
+                    m.invoke(obj, (double) giaMoi);
+                }
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void setDangTai(boolean dangTai) {

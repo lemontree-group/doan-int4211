@@ -1,28 +1,20 @@
 package vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu;
 
-import com.google.gson.annotations.SerializedName;
-
 public class YeuCauTaoSuatAn {
-    @SerializedName("ten_suat")
-    private String tenSuat;
+    public String tenMon;
+    public String moTa;
+    public int gia;
+    public String nguyenLieu;
+    public String canhBaoDiUng;
 
-    @SerializedName("gia_tien")
-    private int giaTien;
+    public YeuCauTaoSuatAn() {
+    }
 
-    @SerializedName("mo_ta")
-    private String moTa;
-
-    @SerializedName("anh_url")
-    private String anhUrl;
-
-    @SerializedName("dang_phuc_vu")
-    private boolean dangPhucVu;
-
-    public YeuCauTaoSuatAn(String tenSuat, int giaTien, String moTa, String anhUrl, boolean dangPhucVu) {
-        this.tenSuat = tenSuat;
-        this.giaTien = giaTien;
+    public YeuCauTaoSuatAn(String tenMon, String moTa, int gia, String nguyenLieu, String canhBaoDiUng) {
+        this.tenMon = tenMon;
         this.moTa = moTa;
-        this.anhUrl = anhUrl;
-        this.dangPhucVu = dangPhucVu;
+        this.gia = gia;
+        this.nguyenLieu = nguyenLieu;
+        this.canhBaoDiUng = canhBaoDiUng;
     }
 }
