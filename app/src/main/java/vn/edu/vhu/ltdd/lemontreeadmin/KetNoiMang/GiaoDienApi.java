@@ -72,7 +72,7 @@ public interface GiaoDienApi {
 
     // --- 2. Admin Factory ---
     @GET("api/admin/factories")
-    Call<List<NhaMay>> layDanhSachNhaMay(@Header("Authorization") String authHeader);
+    Call<JsonElement> layDanhSachNhaMay(@Header("Authorization") String authHeader);
 
     @GET("api/admin/factories/{id}")
     Call<NhaMay> layChiTietNhaMay(
