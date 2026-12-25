@@ -2,44 +2,90 @@ package vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
-import vn.edu.vhu.ltdd.lemontreeadmin.R;
-import androidx.appcompat.app.AppCompatActivity;
 
-import vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung.ChotSuatActivity;
-import vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung.LoginActivity;
-import vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung.QuanLyMonAnActivity;
-import vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung.QuanLyNhaMayActivity;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+
+import com.google.android.material.navigation.NavigationView;
+
+import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String PREF_NAME = "LoginPrefs";
+    private DrawerLayout drawerLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        bindNavigation(R.id.btnChotSuat, ChotSuatActivity.class);
-        bindNavigation(R.id.btnQuanLyMonAn, QuanLyMonAnActivity.class);
-        bindNavigation(R.id.btnQuanLyNhaMay, QuanLyNhaMayActivity.class);
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
 
-        View btnLogout = findViewById(R.id.btnLogout);
-        if (btnLogout != null) {
-            btnLogout.setOnClickListener(v -> logout());
-        }
-    }
+        drawerLayout = findViewById(R.id.drawerLayout);
+        View mainContent = findViewById(R.id.mainContent);
+        NavigationView navigationView = findViewById(R.id.navigationView);
 
-    private void bindNavigation(int viewId, Class<?> targetActivity) {
-        View view = findViewById(viewId);
-        if (view != null) {
-            view.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, targetActivity);
-                startActivity(intent);
+        drawerLayout.setScrimColor(Color.TRANSPARENT);
+
+        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
+                this,
+                drawerLayout,
+                toolbar,
+                android.R.string.ok,
+                android.R.string.cancel
+        );
+        drawerLayout.addDrawerListener(toggle);
+        toggle.syncState();
+
+        if (mainContent != null) {
+            drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+                @Override
+                public void onDrawerSlide(View drawerView, float slideOffset) {
+                    mainContent.setTranslationX(drawerView.getWidth() * slideOffset);
+                }
             });
         }
+
+        if (navigationView != null) {
+            navigationView.setNavigationItemSelectedListener(item -> {
+                int id = item.getItemId();
+
+                if (id == R.id.nav_chot_suat) {
+                    startActivity(new Intent(MainActivity.this, ChotSuatActivity.class));
+                } else if (id == R.id.nav_mon_an) {
+                    startActivity(new Intent(MainActivity.this, QuanLyMonAnActivity.class));
+                } else if (id == R.id.nav_nha_may) {
+                    startActivity(new Intent(MainActivity.this, QuanLyNhaMayActivity.class));
+                } else if (id == R.id.nav_dang_xuat) {
+                    logout();
+                }
+
+                drawerLayout.closeDrawer(GravityCompat.START);
+                return true;
+            });
+        }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    drawerLayout.closeDrawer(GravityCompat.START);
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
     private void logout() {

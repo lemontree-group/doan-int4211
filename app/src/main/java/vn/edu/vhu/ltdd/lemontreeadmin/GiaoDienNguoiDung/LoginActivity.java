@@ -130,10 +130,17 @@ public class LoginActivity extends AppCompatActivity {
                                 Log.e(TAG, "HTTP " + response.code() + " | errorBody: " + rawError);
 
                                 String errMsg;
-                                if (body != null && body.getMessage() != null && !body.getMessage().isEmpty()) {
+                                if (response.code() == 429) {
+                                    errMsg = "Máy chủ đang giới hạn yêu cầu (429). Vui lòng đợi rồi thử lại.";
+                                } else if (body != null && body.getMessage() != null && !body.getMessage().isEmpty()) {
                                     errMsg = body.getMessage();
                                 } else if (!rawError.isEmpty()) {
-                                    errMsg = "Lỗi " + response.code() + ": " + rawError;
+                                    String trimmed = rawError.trim();
+                                    if (trimmed.startsWith("<") || trimmed.toLowerCase().contains("<!doctype")) {
+                                        errMsg = "Lỗi máy chủ (" + response.code() + "). Vui lòng thử lại sau.";
+                                    } else {
+                                        errMsg = "Lỗi " + response.code() + ": " + trimmed;
+                                    }
                                 } else {
                                     errMsg = "Sai tài khoản hoặc mật khẩu! (Mã: " + response.code() + ")";
                                 }
