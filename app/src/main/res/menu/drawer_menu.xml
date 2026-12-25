@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_mon_an"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Quản lý món ăn" />
+
+        <item
+            android:id="@+id/nav_nha_may"
+            android:icon="@android:drawable/ic_menu_myplaces"
+            android:title="Quản lý nhà máy" />
+
+        <item
+            android:id="@+id/nav_chot_suat"
+            android:icon="@android:drawable/ic_menu_today"
+            android:title="Chốt suất ăn" />
+    </group>
+
+    <item android:title="Tài khoản">
+        <menu>
+            <item
+                android:id="@+id/nav_dang_xuat"
+                android:icon="@android:drawable/ic_lock_power_off"
+                android:title="Đăng xuất" />
+        </menu>
+    </item>
+</menu>
