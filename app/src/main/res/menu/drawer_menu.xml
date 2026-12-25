@@ -16,6 +16,10 @@
             android:icon="@android:drawable/ic_menu_today"
             android:title="Chốt suất ăn" />
     </group>
+    <item
+        android:id="@+id/nav_thuc_don_tuan"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Soạn thực đơn tuần" />
 
     <item android:title="Tài khoản">
         <menu>

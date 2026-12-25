@@ -33,6 +33,9 @@
         <activity
             android:name=".GiaoDienNguoiDung.QuanLyMonAnActivity"
             android:exported="false" />
+        <activity
+            android:name=".GiaoDienNguoiDung.SoanThucDonTuanActivity"
+            android:exported="false" />
 
         <activity
             android:name=".GiaoDienNguoiDung.ChotSuatActivity"
