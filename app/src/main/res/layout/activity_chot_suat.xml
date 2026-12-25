@@ -2,41 +2,87 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#F5F7F5"
     android:orientation="vertical"
-    android:padding="16dp">
-  <Button
-      android:id="@+id/btnQuayLai"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="36dp"
-      android:text="quay lai" />
+    android:padding="12dp">
 
-
-  <TextView
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:text="QUẢN LÝ CHỐT SUẤT ĂN"
-      android:textSize="22sp"
-      android:textStyle="bold"
-      android:textColor="#2E7D32"
-      android:layout_marginBottom="16dp" />
-
-  <TextView
-      android:id="@+id/tvThongKe"
+  <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:text="Tổng số suất ăn hôm nay: 0"
-      android:textSize="16sp"
-      android:layout_marginBottom="16dp" />
+      android:layout_marginTop="24dp"
+      android:layout_marginBottom="8dp"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
 
-  <Button
-      android:id="@+id/btnXacNhanChot"
+    <Button
+        android:id="@+id/btnQuayLaiChotSo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Quay lại" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:text="Chốt số suất"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btnKhoaSo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:backgroundTint="#C62828"
+        android:text="Khóa sổ"
+        android:textColor="#FFFFFF" />
+  </LinearLayout>
+
+  <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:text="Xác Nhận Chốt Suất Ăn"
-      android:backgroundTint="#2E7D32"
-      android:textColor="#FFFFFF"
-      android:textSize="16sp"
-      android:padding="12dp" />
+      android:layout_marginBottom="8dp"
+      android:orientation="horizontal">
 
+    <Spinner
+        android:id="@+id/spnNhaMayChot"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
+
+    <Spinner
+        android:id="@+id/spnCaChot"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1" />
+  </LinearLayout>
+
+  <TextView
+      android:id="@+id/tvTrangThaiChot"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginBottom="8dp"
+      android:background="#E8F5E9"
+      android:padding="10dp"
+      android:text="Trạng thái: Đang mở • Hạn chốt: 16:00 hôm trước"
+      android:textColor="#1B5E20"
+      android:textStyle="bold" />
+
+  <androidx.recyclerview.widget.RecyclerView
+      android:id="@+id/rvChiTietChotSo"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+  <TextView
+      android:id="@+id/tvTongSuatChot"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:background="#FFFFFF"
+      android:padding="12dp"
+      android:text="Tổng suất: 0"
+      android:textSize="16sp"
+      android:textStyle="bold" />
 </LinearLayout>
