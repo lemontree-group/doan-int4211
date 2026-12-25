@@ -66,6 +66,8 @@ public class MainActivity extends AppCompatActivity {
                     startActivity(new Intent(MainActivity.this, QuanLyMonAnActivity.class));
                 } else if (id == R.id.nav_thuc_don_tuan) {
                     startActivity(new Intent(MainActivity.this, SoanThucDonTuanActivity.class));
+                } else if (id == R.id.nav_phieu_di_cho) {
+                    startActivity(new Intent(MainActivity.this, PhieuDiChoActivity.class));
                 } else if (id == R.id.nav_nha_may) {
                     startActivity(new Intent(MainActivity.this, QuanLyNhaMayActivity.class));
                 } else if (id == R.id.nav_dang_xuat) {

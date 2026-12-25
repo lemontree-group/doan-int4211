@@ -20,6 +20,16 @@
         android:id="@+id/nav_thuc_don_tuan"
         android:icon="@android:drawable/ic_menu_agenda"
         android:title="Soạn thực đơn tuần" />
+    <item
+        android:id="@+id/nav_thuc_don_tuan"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Soạn thực đơn tuần" />
+
+    <item
+        android:id="@+id/nav_phieu_di_cho"
+        android:icon="@android:drawable/ic_menu_save"
+        android:title="Phiếu đi chợ" />
+
 
     <item android:title="Tài khoản">
         <menu>
