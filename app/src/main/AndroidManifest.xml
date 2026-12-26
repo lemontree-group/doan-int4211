@@ -33,6 +33,7 @@
         <activity
             android:name=".GiaoDienNguoiDung.QuanLyMonAnActivity"
             android:exported="false" />
+
         <activity
             android:name=".GiaoDienNguoiDung.SoanThucDonTuanActivity"
             android:exported="false" />
@@ -40,11 +41,21 @@
         <activity
             android:name=".GiaoDienNguoiDung.ChotSuatActivity"
             android:exported="false" />
-        <activity
-            android:name=".GiaoDienNguoiDung.SoanThucDonTuanActivity"
-            android:exported="false" />
+
         <activity
             android:name=".GiaoDienNguoiDung.PhieuDiChoActivity"
+            android:exported="false" />
+
+<!--        <activity-->
+<!--            android:name=".GiaoDienNguoiDung.PhanAnhChatLuongActivity"-->
+<!--            android:exported="false" />-->
+
+        <activity
+            android:name=".GiaoDienNguoiDung.BaoCaoCongNoActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".GiaoDienNguoiDung.CaiDatDongBoActivity"
             android:exported="false" />
 
     </application>
