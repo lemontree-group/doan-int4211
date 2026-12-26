@@ -70,19 +70,6 @@ public class MainActivity extends AppCompatActivity {
                     startActivity(new Intent(MainActivity.this, PhieuDiChoActivity.class));
                 } else if (id == R.id.nav_nha_may) {
                     startActivity(new Intent(MainActivity.this, QuanLyNhaMayActivity.class));
-                } else if (id == R.id.nav_dang_xuat) {
-                    logout();
-                }
-                if (id == R.id.nav_chot_suat) {
-                    startActivity(new Intent(MainActivity.this, ChotSuatActivity.class));
-                } else if (id == R.id.nav_mon_an) {
-                    startActivity(new Intent(MainActivity.this, QuanLyMonAnActivity.class));
-                } else if (id == R.id.nav_thuc_don_tuan) {
-                    startActivity(new Intent(MainActivity.this, SoanThucDonTuanActivity.class));
-                } else if (id == R.id.nav_phieu_di_cho) {
-                    startActivity(new Intent(MainActivity.this, PhieuDiChoActivity.class));
-                } else if (id == R.id.nav_nha_may) {
-                    startActivity(new Intent(MainActivity.this, QuanLyNhaMayActivity.class));
                 } else if (id == R.id.nav_bao_cao_cong_no) {
                     startActivity(new Intent(MainActivity.this, BaoCaoCongNoActivity.class));
                 } else if (id == R.id.nav_cai_dat_dong_bo) {
