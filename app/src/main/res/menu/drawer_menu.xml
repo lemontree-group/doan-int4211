@@ -2,43 +2,83 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:checkableBehavior="single">
         <item
-            android:id="@+id/nav_mon_an"
-            android:icon="@android:drawable/ic_menu_agenda"
-            android:title="Quản lý món ăn" />
-
-        <item
             android:id="@+id/nav_nha_may"
             android:icon="@android:drawable/ic_menu_myplaces"
-            android:title="Quản lý nhà máy" />
+            android:title="Quản lý nhà máy (3.1)" />
 
         <item
-            android:id="@+id/nav_chot_suat"
-            android:icon="@android:drawable/ic_menu_today"
-            android:title="Chốt suất ăn" />
-
-        <item
-            android:id="@+id/nav_thuc_don_tuan"
-            android:icon="@android:drawable/ic_menu_agenda"
-            android:title="Soạn thực đơn tuần" />
-
-        <item
-            android:id="@+id/nav_phieu_di_cho"
-            android:icon="@android:drawable/ic_menu_save"
-            android:title="Phiếu đi chợ" />
-
-        <item
-            android:id="@+id/nav_bao_cao_cong_no"
-            android:icon="@android:drawable/ic_menu_myplaces"
-            android:title="Báo cáo &amp; Công nợ" />
-
-        <item
-            android:id="@+id/nav_cai_dat_dong_bo"
+            android:id="@+id/nav_tai_khoan"
             android:icon="@android:drawable/ic_menu_manage"
-            android:title="Cấu hình &amp; Đồng bộ" />
+            android:title="Tài khoản căn tin (3.2)" />
+
+        <item
+            android:id="@+id/nav_mon_an"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Quản lý món ăn (3.3)" />
+
+        <item
+            android:id="@+id/nav_dinh_muc"
+            android:icon="@android:drawable/ic_menu_sort_by_size"
+            android:title="Định mức nguyên liệu (3.4)" />
+
+        <item
+            android:id="@+id/nav_ca_an"
+            android:icon="@android:drawable/ic_menu_recent_history"
+            android:title="Quản lý ca ăn (3.5)" />
+
+        <item
+            android:id="@+id/nav_thuc_don"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Thực đơn (3.6)" />
+
+        <item
+            android:id="@+id/nav_tra_cuu_suat_an"
+            android:icon="@android:drawable/ic_menu_search"
+            android:title="Tra cứu &amp; xác nhận suất (3.7)" />
+
+        <item
+            android:id="@+id/nav_bao_cao_thong_ke"
+            android:icon="@android:drawable/ic_menu_info_details"
+            android:title="Báo cáo &amp; thống kê (3.8)" />
+
+        <item
+            android:id="@+id/nav_danh_gia"
+            android:icon="@android:drawable/ic_menu_compass"
+            android:title="Quản lý đánh giá (3.9)" />
+
+        <item
+            android:id="@+id/nav_phan_anh"
+            android:icon="@android:drawable/ic_menu_edit"
+            android:title="Quản lý phản ánh (3.10)" />
     </group>
 
-    <item android:title="Tài khoản">
+    <item android:title="Tiện ích &amp; Tài khoản">
         <menu>
+            <item
+                android:id="@+id/nav_chot_suat"
+                android:icon="@android:drawable/ic_menu_today"
+                android:title="Chốt suất ăn" />
+
+            <item
+                android:id="@+id/nav_thuc_don_tuan"
+                android:icon="@android:drawable/ic_menu_agenda"
+                android:title="Soạn thực đơn tuần" />
+
+            <item
+                android:id="@+id/nav_phieu_di_cho"
+                android:icon="@android:drawable/ic_menu_save"
+                android:title="Phiếu đi chợ" />
+
+            <item
+                android:id="@+id/nav_bao_cao_cong_no"
+                android:icon="@android:drawable/ic_menu_myplaces"
+                android:title="Báo cáo &amp; Công nợ" />
+
+            <item
+                android:id="@+id/nav_cai_dat_dong_bo"
+                android:icon="@android:drawable/ic_menu_manage"
+                android:title="Cấu hình &amp; Đồng bộ" />
+
             <item
                 android:id="@+id/nav_dang_xuat"
                 android:icon="@android:drawable/ic_lock_power_off"

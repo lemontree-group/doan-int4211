@@ -21,6 +21,7 @@ import vn.edu.vhu.ltdd.lemontreeadmin.R;
 public class MainActivity extends AppCompatActivity {
 
     private static final String PREF_NAME = "LoginPrefs";
+    private static final String PREF_TOKEN = "lemontree_prefs";
     private DrawerLayout drawerLayout;
 
     @Override
@@ -60,16 +61,32 @@ public class MainActivity extends AppCompatActivity {
             navigationView.setNavigationItemSelectedListener(item -> {
                 int id = item.getItemId();
 
-                if (id == R.id.nav_chot_suat) {
-                    startActivity(new Intent(MainActivity.this, ChotSuatActivity.class));
+                if (id == R.id.nav_nha_may) {
+                    startActivity(new Intent(MainActivity.this, QuanLyNhaMayActivity.class));
+                } else if (id == R.id.nav_tai_khoan) {
+                    startActivity(new Intent(MainActivity.this, QuanLyTaiKhoanActivity.class));
                 } else if (id == R.id.nav_mon_an) {
                     startActivity(new Intent(MainActivity.this, QuanLyMonAnActivity.class));
+                } else if (id == R.id.nav_dinh_muc) {
+                    startActivity(new Intent(MainActivity.this, QuanLyDinhMucActivity.class));
+                } else if (id == R.id.nav_ca_an) {
+                    startActivity(new Intent(MainActivity.this, QuanLyCaAnActivity.class));
+                } else if (id == R.id.nav_thuc_don) {
+                    startActivity(new Intent(MainActivity.this, QuanLyThucDonActivity.class));
+                } else if (id == R.id.nav_tra_cuu_suat_an) {
+                    startActivity(new Intent(MainActivity.this, TraCuuSuatAnActivity.class));
+                } else if (id == R.id.nav_bao_cao_thong_ke) {
+                    startActivity(new Intent(MainActivity.this, BaoCaoThongKeActivity.class));
+                } else if (id == R.id.nav_danh_gia) {
+                    startActivity(new Intent(MainActivity.this, QuanLyDanhGiaActivity.class));
+                } else if (id == R.id.nav_phan_anh) {
+                    startActivity(new Intent(MainActivity.this, QuanLyPhanAnhActivity.class));
+                } else if (id == R.id.nav_chot_suat) {
+                    startActivity(new Intent(MainActivity.this, ChotSuatActivity.class));
                 } else if (id == R.id.nav_thuc_don_tuan) {
                     startActivity(new Intent(MainActivity.this, SoanThucDonTuanActivity.class));
                 } else if (id == R.id.nav_phieu_di_cho) {
                     startActivity(new Intent(MainActivity.this, PhieuDiChoActivity.class));
-                } else if (id == R.id.nav_nha_may) {
-                    startActivity(new Intent(MainActivity.this, QuanLyNhaMayActivity.class));
                 } else if (id == R.id.nav_bao_cao_cong_no) {
                     startActivity(new Intent(MainActivity.this, BaoCaoCongNoActivity.class));
                 } else if (id == R.id.nav_cai_dat_dong_bo) {
@@ -99,6 +116,9 @@ public class MainActivity extends AppCompatActivity {
     private void logout() {
         SharedPreferences prefs = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
         prefs.edit().clear().apply();
+
+        SharedPreferences tokenPrefs = getSharedPreferences(PREF_TOKEN, MODE_PRIVATE);
+        tokenPrefs.edit().clear().apply();
 
         Toast.makeText(this, "Đã đăng xuất", Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(MainActivity.this, LoginActivity.class);
