@@ -3,14 +3,20 @@ package vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu;
 import com.google.gson.annotations.SerializedName;
 
 public class MonAn {
-    @SerializedName(value = "ma_mon", alternate = {"maMon", "id"})
+    @SerializedName(value = "id", alternate = {"ma_mon", "maMon"})
     public int maMon;
 
-    @SerializedName(value = "ten_mon", alternate = {"tenMon", "name", "title"})
+    @SerializedName(value = "ten", alternate = {"ten_mon", "tenMon", "name", "title"})
     public String tenMon;
 
     @SerializedName(value = "mo_ta", alternate = {"moTa", "description", "desc"})
     public String moTa;
+
+    @SerializedName(value = "loai", alternate = {"type", "category"})
+    public String loai;
+
+    @SerializedName(value = "calo", alternate = {"calories", "kcal"})
+    public int calo;
 
     @SerializedName(value = "gia", alternate = {"price", "donGia", "don_gia"})
     public double gia;

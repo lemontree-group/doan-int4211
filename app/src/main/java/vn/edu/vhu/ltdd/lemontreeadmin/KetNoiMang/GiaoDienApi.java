@@ -2,8 +2,9 @@ package vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang;
 
 import com.google.gson.JsonElement;
 
-import java.util.List;
+import java.util.Map;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
@@ -13,9 +14,7 @@ import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
-import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.DuLieuChotSuat;
-import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.MonAn;
-import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.NhaMay;
+import retrofit2.http.Query;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiDangNhap;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauDangNhap;
@@ -24,82 +23,100 @@ import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTrangThaiSuatAn;
 
 public interface GiaoDienApi {
 
-    // --- 0. Auth / Staff ---
-    @POST("api/auth/staff/login")
-    Call<PhanHoiDangNhap> dangNhapStaff(@Body YeuCauDangNhap body);
+    @GET("/api/health")
+    Call<ResponseBody> kiemTraHeThong();
 
-    @POST("api/auth/admin/login")
-    Call<PhanHoiDangNhap> dangNhapAdmin(@Body YeuCauDangNhap body);
+    @POST("/api/auth/staff/login")
+    Call<PhanHoiDangNhap> dangNhapStaff(@Body YeuCauDangNhap yeuCau);
 
-    @POST("api/auth/login")
-    Call<PhanHoiDangNhap> dangNhapChung(@Body YeuCauDangNhap body);
+    @GET("/api/auth/me")
+    Call<ResponseBody> layThongTinTaiKhoan(@Header("Authorization") String token);
 
-    // --- 1. Admin Menu ---
-    @GET("api/admin/menus")
-    Call<JsonElement> layDanhSachMenus(@Header("Authorization") String authHeader);
+    @GET("/api/auth/admin-only")
+    Call<ResponseBody> kiemTraQuyenQuanTri(@Header("Authorization") String token);
 
-    @GET("api/admin/menus/{id}")
-    Call<MonAn> layChiTietMenu(
-            @Header("Authorization") String authHeader,
-            @Path("id") int id
-    );
+    @GET("/api/admin/factories")
+    Call<JsonElement> layDanhSachNhaMay(@Header("Authorization") String token);
 
-    @POST("api/admin/menus")
+    @GET("/api/admin/factories/{id}")
+    Call<ResponseBody> layChiTietNhaMay(@Header("Authorization") String token, @Path("id") String id);
+
+    @POST("/api/admin/factories")
+    Call<ResponseBody> taoNhaMay(@Header("Authorization") String token, @Body Map<String, Object> duLieu);
+
+    @PUT("/api/admin/factories/{id}")
+    Call<ResponseBody> capNhatNhaMay(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
+
+    @DELETE("/api/admin/factories/{id}")
+    Call<ResponseBody> xoaNhaMay(@Header("Authorization") String token, @Path("id") String id);
+
+    @POST("/api/admin/dishes")
     Call<PhanHoiSuatAn> taoSuatAn(
-            @Header("Authorization") String authHeader,
-            @Body YeuCauTaoSuatAn body
+            @Header("Authorization") String token,
+            @Body YeuCauTaoSuatAn yeuCau
     );
 
-    @PUT("api/admin/menus/{id}")
+    @PUT("/api/admin/dishes/{id}")
     Call<PhanHoiSuatAn> capNhatSuatAn(
-            @Header("Authorization") String authHeader,
-            @Path("id") int id,
+            @Header("Authorization") String token,
+            @Path("id") String id,
             @Body YeuCauTaoSuatAn body
     );
 
-    @PATCH("api/admin/menus/{id}")
+    @GET("/api/admin/dishes")
+    Call<JsonElement> layDanhSachMenus(@Header("Authorization") String token);
+
+    @PUT("/api/admin/dishes/{id}")
     Call<PhanHoiSuatAn> capNhatTrangThaiSuatAn(
-            @Header("Authorization") String authHeader,
-            @Path("id") int id,
+            @Header("Authorization") String token,
+            @Path("id") String id,
             @Body YeuCauTrangThaiSuatAn body
     );
 
-    @DELETE("api/admin/menus/{id}")
-    Call<Void> xoaSuatAn(
-            @Header("Authorization") String authHeader,
-            @Path("id") int id
+    @GET("/api/admin/dishes/{id}")
+    Call<ResponseBody> layChiTietMonAn(@Header("Authorization") String token, @Path("id") String id);
+
+    @PUT("/api/admin/dishes/{id}")
+    Call<ResponseBody> capNhatMonAn(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
+
+    @DELETE("/api/admin/dishes/{id}")
+    Call<ResponseBody> xoaMonAn(@Header("Authorization") String token, @Path("id") String id);
+
+    @GET("/api/admin/norms")
+    Call<ResponseBody> layDanhSachDinhMuc(@Header("Authorization") String token);
+
+    @GET("/api/admin/shifts")
+    Call<ResponseBody> layDanhSachCaAn(@Header("Authorization") String token);
+
+    @GET("/api/admin/menus")
+    Call<ResponseBody> layDanhSachThucDon(@Header("Authorization") String token);
+
+    @GET("/api/receipts/lookup")
+    Call<ResponseBody> traCuuPhieuSuatAn(@Header("Authorization") String token, @Query("code") String maPhieu);
+
+    @POST("/api/receipts/{id}/confirm")
+    Call<ResponseBody> xacNhanNhanSuatAn(@Header("Authorization") String token, @Path("id") String id);
+
+    @POST("/api/receipts/{id}/adjustment")
+    Call<ResponseBody> dieuChinhNhanNham(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
+
+    @GET("/api/reports/summary")
+    Call<ResponseBody> layBaoCaoTongHop(
+            @Header("Authorization") String token,
+            @Query("factoryId") String maNhaMay,
+            @Query("date") String ngay
     );
 
-    // --- 2. Admin Factory ---
-    @GET("api/admin/factories")
-    Call<JsonElement> layDanhSachNhaMay(@Header("Authorization") String authHeader);
-
-    @GET("api/admin/factories/{id}")
-    Call<NhaMay> layChiTietNhaMay(
-            @Header("Authorization") String authHeader,
-            @Path("id") int id
+    @GET("/api/reports/ingredients")
+    Call<ResponseBody> layBaoCaoNguyenLieu(
+            @Header("Authorization") String token,
+            @Query("factoryId") String maNhaMay,
+            @Query("date") String ngay
     );
 
-    @POST("api/admin/factories")
-    Call<NhaMay> themNhaMay(
-            @Header("Authorization") String authHeader,
-            @Body NhaMay body
-    );
+    @GET("/api/feedback")
+    Call<ResponseBody> layDanhSachPhanAnh(@Header("Authorization") String token);
 
-    @PUT("api/admin/factories/{id}")
-    Call<NhaMay> capNhatNhaMay(
-            @Header("Authorization") String authHeader,
-            @Path("id") int id,
-            @Body NhaMay body
-    );
-
-    @DELETE("api/admin/factories/{id}")
-    Call<Void> xoaNhaMay(
-            @Header("Authorization") String authHeader,
-            @Path("id") int id
-    );
-
-    // --- 3. Chốt suất ---
-    @GET("api/admin/confirmations")
-    Call<List<DuLieuChotSuat>> layDanhSachChotSuat(@Header("Authorization") String authHeader);
+    @PATCH("/api/feedback/{id}")
+    Call<ResponseBody> capNhatTrangThaiPhanAnh(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
 }

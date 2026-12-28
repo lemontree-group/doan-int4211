@@ -8,6 +8,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.MonAn;
@@ -19,11 +20,23 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
         void onDoiTrangThai(MonAn monAn, boolean trangThaiMoi);
     }
 
-    private final List<MonAn> danhSach;
+    private final List<MonAn> danhSach = new ArrayList<>();
     private OnDoiTrangThaiListener listener;
 
     public MonAnAdapter(List<MonAn> danhSach) {
-        this.danhSach = danhSach;
+        capNhatDanhSach(danhSach);
+    }
+
+    public void capNhatDanhSach(List<MonAn> dsMoi) {
+        danhSach.clear();
+        if (dsMoi != null) {
+            for (MonAn m : dsMoi) {
+                if (m != null) {
+                    danhSach.add(m);
+                }
+            }
+        }
+        notifyDataSetChanged();
     }
 
     public void setOnDoiTrangThaiListener(OnDoiTrangThaiListener listener) {
@@ -39,25 +52,56 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
 
     @Override
     public void onBindViewHolder(@NonNull MonAnViewHolder holder, int position) {
+        if (position < 0 || position >= danhSach.size()) {
+            return;
+        }
         MonAn mon = danhSach.get(position);
-        holder.tvTenMon.setText(mon.tenMon);
-        holder.tvGiaMon.setText("Giá: " + String.format("%,.0f", mon.gia) + " đ");
-        holder.tvMoTaMon.setText("Mô tả: " + (mon.moTa != null ? mon.moTa : "Không có"));
-        holder.tvNguyenLieuMon.setText("Nguyên liệu: " + (mon.nguyenLieu != null ? mon.nguyenLieu : "Chưa cập nhật"));
-        holder.tvDiUngMon.setText("Cảnh báo dị ứng: " + (mon.canhBaoDiUng != null && !mon.canhBaoDiUng.isEmpty() ? mon.canhBaoDiUng : "Không có"));
+        if (mon == null) {
+            return;
+        }
+
+        String ten = (mon.tenMon != null && !mon.tenMon.trim().isEmpty())
+                ? mon.tenMon.trim()
+                : "Chưa có tên món";
+        String loai = (mon.loai != null && !mon.loai.trim().isEmpty())
+                ? mon.loai.trim()
+                : "THUONG";
+        String caloText = mon.calo > 0 ? (mon.calo + " kcal") : "Chưa rõ calo";
+        String moTaText = (mon.moTa != null && !mon.moTa.trim().isEmpty())
+                ? mon.moTa.trim()
+                : "Không có";
+        String nguyenLieuText = (mon.nguyenLieu != null && !mon.nguyenLieu.trim().isEmpty())
+                ? mon.nguyenLieu.trim()
+                : "Chưa cập nhật";
+        String diUngText = (mon.canhBaoDiUng != null && !mon.canhBaoDiUng.trim().isEmpty())
+                ? mon.canhBaoDiUng.trim()
+                : "Không có";
+
+        holder.tvTenMon.setText(ten);
+        if (holder.tvGiaMon != null) {
+            holder.tvGiaMon.setText("Loại: " + loai + " • " + caloText);
+        }
+        holder.tvMoTaMon.setText("Mô tả: " + moTaText);
+        holder.tvNguyenLieuMon.setText("Nguyên liệu: " + nguyenLieuText);
+        holder.tvDiUngMon.setText("Cảnh báo dị ứng: " + diUngText);
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
-                // Nếu class MonAn có field boolean trạng thái thì đổi true/false thành !mon.dangPhucVu (hoặc !mon.isDangPhucVu())
-                boolean trangThaiMoi = true;
-                listener.onDoiTrangThai(mon, trangThaiMoi);
+                int pos = holder.getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos >= danhSach.size()) {
+                    return;
+                }
+                MonAn item = danhSach.get(pos);
+                if (item != null) {
+                    listener.onDoiTrangThai(item, true);
+                }
             }
         });
     }
 
     @Override
     public int getItemCount() {
-        return danhSach != null ? danhSach.size() : 0;
+        return danhSach.size();
     }
 
     static class MonAnViewHolder extends RecyclerView.ViewHolder {

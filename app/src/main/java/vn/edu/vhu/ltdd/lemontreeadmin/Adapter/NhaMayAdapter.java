@@ -16,17 +16,18 @@ import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayViewHolder> {
 
-    private final List<NhaMay> danhSach;
+    private final List<NhaMay> danhSach = new ArrayList<>();
 
     public NhaMayAdapter(List<NhaMay> danhSach) {
-        this.danhSach = danhSach != null ? danhSach : new ArrayList<>();
+        if (danhSach != null) {
+            this.danhSach.addAll(danhSach);
+        }
     }
 
     public void capNhatDanhSach(List<NhaMay> dsMoi) {
+        List<NhaMay> banSao = dsMoi != null ? new ArrayList<>(dsMoi) : new ArrayList<>();
         this.danhSach.clear();
-        if (dsMoi != null) {
-            this.danhSach.addAll(dsMoi);
-        }
+        this.danhSach.addAll(banSao);
         notifyDataSetChanged();
     }
 
@@ -44,18 +45,23 @@ public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayView
             return;
         }
 
-        holder.tvTenNhaMay.setText(nm.tenNhaMay != null && !nm.tenNhaMay.isEmpty()
-                ? nm.tenNhaMay
-                : "Chưa có tên nhà máy");
-        holder.tvMaNhaMay.setText("Mã: " + (nm.maNhaMayCode != null && !nm.maNhaMayCode.isEmpty()
-                ? nm.maNhaMayCode
-                : "---"));
-        holder.tvDiaChi.setText("Địa chỉ: " + (nm.diaChi != null && !nm.diaChi.isEmpty()
-                ? nm.diaChi
-                : "Chưa cập nhật"));
-        holder.tvSoDienThoai.setText("SĐT: " + (nm.soDienThoai != null && !nm.soDienThoai.isEmpty()
-                ? nm.soDienThoai
-                : "Chưa cập nhật"));
+        ganText(holder.tvTenNhaMay, nm.tenNhaMay, "Chưa có tên nhà máy");
+        ganText(holder.tvMaNhaMay, "Mã: " + (khongRong(nm.maNhaMayCode) ? nm.maNhaMayCode : "---"), null);
+        ganText(holder.tvDiaChi, "Địa chỉ: " + (khongRong(nm.diaChi) ? nm.diaChi : "Chưa cập nhật"), null);
+        ganText(holder.tvSoDienThoai, "SĐT: " + (khongRong(nm.soDienThoai) ? nm.soDienThoai : "Chưa cập nhật"), null);
+    }
+
+    private void ganText(TextView tv, String giaTri, String macDinh) {
+        if (tv == null) return;
+        if (macDinh != null) {
+            tv.setText(khongRong(giaTri) ? giaTri : macDinh);
+        } else {
+            tv.setText(giaTri);
+        }
+    }
+
+    private boolean khongRong(String s) {
+        return s != null && !s.trim().isEmpty();
     }
 
     @Override

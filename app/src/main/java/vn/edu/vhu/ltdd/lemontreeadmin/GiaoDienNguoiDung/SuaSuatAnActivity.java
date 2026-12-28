@@ -64,7 +64,7 @@ public class SuaSuatAnActivity extends AppCompatActivity {
         btnCapNhatSuatAn = findViewById(R.id.btnCapNhatSuatAn);
         btnThuLaiCapNhat = findViewById(R.id.btnThuLaiCapNhat);
 
-        giaoDienApi = CauHinhApiClient.getClient().create(GiaoDienApi.class);
+        giaoDienApi = CauHinhApiClient.getClient(this).create(GiaoDienApi.class);
 
         Intent intent = getIntent();
         maSuatAn = intent.getIntExtra(EXTRA_MA_SUAT_AN, -1);
@@ -164,35 +164,36 @@ public class SuaSuatAnActivity extends AppCompatActivity {
         String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
         setDangTai(true);
 
-        giaoDienApi.capNhatSuatAn(authHeader, maSuatAn, body).enqueue(new Callback<PhanHoiSuatAn>() {
-            @Override
-            public void onResponse(@NonNull Call<PhanHoiSuatAn> call, @NonNull Response<PhanHoiSuatAn> response) {
-                setDangTai(false);
-                if (response.isSuccessful() && response.body() != null) {
-                    Log.d(TAG, "Cap nhat suat an thanh cong id=" + maSuatAn);
-                    Toast.makeText(SuaSuatAnActivity.this, "Đã cập nhật suất ăn", Toast.LENGTH_SHORT).show();
-                    setResult(RESULT_OK, new Intent());
-                    finish();
-                } else {
-                    String errBody = "";
-                    try {
-                        if (response.errorBody() != null) {
-                            errBody = response.errorBody().string();
+        giaoDienApi.capNhatSuatAn(authHeader, String.valueOf(maSuatAn), body)
+                .enqueue(new Callback<PhanHoiSuatAn>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiSuatAn> call, @NonNull Response<PhanHoiSuatAn> response) {
+                        setDangTai(false);
+                        if (response.isSuccessful() && response.body() != null) {
+                            Log.d(TAG, "Cap nhat suat an thanh cong id=" + maSuatAn);
+                            Toast.makeText(SuaSuatAnActivity.this, "Đã cập nhật suất ăn", Toast.LENGTH_SHORT).show();
+                            setResult(RESULT_OK, new Intent());
+                            finish();
+                        } else {
+                            String errBody = "";
+                            try {
+                                if (response.errorBody() != null) {
+                                    errBody = response.errorBody().string();
+                                }
+                            } catch (Exception ignored) {
+                            }
+                            Log.e(TAG, "HTTP " + response.code() + " | " + errBody);
+                            hienThiLoi("Cập nhật thất bại (Mã lỗi: " + response.code() + ").");
                         }
-                    } catch (Exception ignored) {
                     }
-                    Log.e(TAG, "HTTP " + response.code() + " | " + errBody);
-                    hienThiLoi("Cập nhật thất bại (Mã lỗi: " + response.code() + ").");
-                }
-            }
 
-            @Override
-            public void onFailure(@NonNull Call<PhanHoiSuatAn> call, @NonNull Throwable t) {
-                setDangTai(false);
-                Log.e(TAG, "Loi mang khi cap nhat suat an", t);
-                hienThiLoi("Lỗi kết nối mạng. Vui lòng thử lại.");
-            }
-        });
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiSuatAn> call, @NonNull Throwable t) {
+                        setDangTai(false);
+                        Log.e(TAG, "Loi mang khi cap nhat suat an", t);
+                        hienThiLoi("Lỗi kết nối mạng. Vui lòng thử lại.");
+                    }
+                });
     }
 
     private YeuCauTaoSuatAn taoBodyCapNhat(String tenMoi, int giaMoi) {

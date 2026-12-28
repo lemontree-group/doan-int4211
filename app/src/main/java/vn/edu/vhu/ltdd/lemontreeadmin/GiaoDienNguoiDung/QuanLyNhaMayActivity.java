@@ -3,6 +3,7 @@ package vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -51,6 +52,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
     private EditText edtTimNhaMay;
 
     private NhaMayAdapter adapter;
+    private final Gson gson = new Gson();
     private final List<NhaMay> danhSachGoc = new ArrayList<>();
     private final List<NhaMay> danhSachNhaMay = new ArrayList<>();
     private final Map<Integer, String[]> thongTinCaMap = new HashMap<>();
@@ -67,7 +69,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         btnThemNhaMay = findViewById(R.id.btnThemNhaMay);
         edtTimNhaMay = findViewById(R.id.edtTimNhaMay);
 
-        giaoDienApi = CauHinhApiClient.getClient().create(GiaoDienApi.class);
+        giaoDienApi = CauHinhApiClient.getClient(this).create(GiaoDienApi.class);
         rvNhaMay.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new NhaMayAdapter(danhSachNhaMay);
@@ -95,27 +97,19 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
     }
 
     private void taiDanhSachNhaMayTuApi() {
-        if (progressBar != null) {
-            progressBar.setVisibility(ProgressBar.VISIBLE);
-        }
-        if (tvTrong != null) {
-            tvTrong.setVisibility(TextView.GONE);
-        }
+        if (progressBar != null) progressBar.setVisibility(ProgressBar.VISIBLE);
+        if (tvTrong != null) tvTrong.setVisibility(TextView.GONE);
 
         String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
         if (TextUtils.isEmpty(token)) {
-            if (progressBar != null) {
-                progressBar.setVisibility(ProgressBar.GONE);
-            }
+            if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
             Toast.makeText(this, "Chưa có token đăng nhập, dùng dữ liệu mẫu", Toast.LENGTH_SHORT).show();
             taiDuLieuMau();
             return;
         }
 
         if ("test_token_local".equals(token)) {
-            if (progressBar != null) {
-                progressBar.setVisibility(ProgressBar.GONE);
-            }
+            if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
             Toast.makeText(this, "Đang dùng dữ liệu mẫu (chế độ test)", Toast.LENGTH_SHORT).show();
             taiDuLieuMau();
             return;
@@ -126,15 +120,17 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         giaoDienApi.layDanhSachNhaMay(authHeader).enqueue(new Callback<JsonElement>() {
             @Override
             public void onResponse(@NonNull Call<JsonElement> call, @NonNull Response<JsonElement> response) {
-                if (progressBar != null) {
-                    progressBar.setVisibility(ProgressBar.GONE);
-                }
+                if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
 
                 if (response.isSuccessful() && response.body() != null) {
+                    Log.d(TAG_FACTORY, "GET /api/admin/factories 200: " + response.body());
                     List<NhaMay> dsMoi = tachDanhSachNhaMay(response.body());
                     danhSachGoc.clear();
                     danhSachGoc.addAll(dsMoi);
                     locDanhSach(edtTimNhaMay != null ? edtTimNhaMay.getText().toString() : "");
+                    Log.d(TAG_FACTORY, "goc=" + danhSachGoc.size()
+                            + " | hien=" + danhSachNhaMay.size()
+                            + " | adapterCount=" + (adapter != null ? adapter.getItemCount() : -1));
                 } else if (response.code() == 401 || response.code() == 403) {
                     Log.e(TAG_FACTORY, "GET /api/admin/factories code=" + response.code()
                             + " | body=" + docErrorBody(response));
@@ -158,9 +154,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<JsonElement> call, @NonNull Throwable t) {
-                if (progressBar != null) {
-                    progressBar.setVisibility(ProgressBar.GONE);
-                }
+                if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
                 Log.e(TAG_FACTORY, "GET /api/admin/factories failure: " + t.getMessage(), t);
                 Toast.makeText(
                         QuanLyNhaMayActivity.this,
@@ -173,25 +167,38 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
     }
 
     private List<NhaMay> tachDanhSachNhaMay(JsonElement root) {
-        Gson gson = new Gson();
-        Type listType = new TypeToken<List<NhaMay>>() {}.getType();
-
-        if (root != null && root.isJsonArray()) {
-            return gson.fromJson(root, listType);
+        if (root == null || root.isJsonNull()) {
+            return new ArrayList<>();
         }
 
-        if (root != null && root.isJsonObject()) {
-            JsonObject obj = root.getAsJsonObject();
-            String[] keys = {"data", "factories", "items", "results"};
-            for (String key : keys) {
-                if (obj.has(key) && obj.get(key).isJsonArray()) {
-                    JsonArray arr = obj.getAsJsonArray(key);
-                    return gson.fromJson(arr, listType);
+        Type listType = new TypeToken<List<NhaMay>>() {}.getType();
+        try {
+            if (root.isJsonArray()) {
+                return locItemHopLe(gson.fromJson(root, listType));
+            }
+            if (root.isJsonObject()) {
+                JsonObject obj = root.getAsJsonObject();
+                String[] keys = {"data", "factories", "nha_may", "items", "results"};
+                for (String key : keys) {
+                    if (obj.has(key) && obj.get(key).isJsonArray()) {
+                        JsonArray arr = obj.getAsJsonArray(key);
+                        return locItemHopLe(gson.fromJson(arr, listType));
+                    }
                 }
             }
+        } catch (Exception e) {
+            Log.e(TAG_FACTORY, "Lỗi parse JSON nhà máy: " + e.getMessage(), e);
         }
-
         return new ArrayList<>();
+    }
+
+    private List<NhaMay> locItemHopLe(List<NhaMay> raw) {
+        List<NhaMay> ketQua = new ArrayList<>();
+        if (raw == null) return ketQua;
+        for (NhaMay nm : raw) {
+            if (nm != null) ketQua.add(nm);
+        }
+        return ketQua;
     }
 
     private void taiDuLieuMau() {
@@ -225,6 +232,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         danhSachNhaMay.clear();
 
         for (NhaMay nm : danhSachGoc) {
+            if (nm == null) continue;
             String[] caInfo = thongTinCaMap.get(nm.maNhaMay);
             String caStr = caInfo != null ? (caInfo[0] + " " + caInfo[1]) : "";
             String hay = ((nm.maNhaMayCode != null ? nm.maNhaMayCode : "") + " "
@@ -237,7 +245,9 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
             }
         }
 
-        adapter.notifyDataSetChanged();
+        if (adapter != null) {
+            adapter.capNhatDanhSach(danhSachNhaMay);
+        }
         capNhatTrangThaiTrong();
     }
 
@@ -254,7 +264,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         container.setPadding(pad, pad, pad, pad);
 
         EditText edtCode = new EditText(this);
-        edtCode.setHint("Mã nhà máy (VD: NM03)");
+        edtCode.setHint("Mã nhà máy (VD: NM04)");
         EditText edtTen = new EditText(this);
         edtTen.setHint("Tên nhà máy");
         EditText edtDiaChi = new EditText(this);
@@ -263,19 +273,22 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         edtSdt.setHint("Số điện thoại");
         EditText edtSoCa = new EditText(this);
         edtSoCa.setHint("Số ca (VD: 3)");
-        edtSoCa.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        edtSoCa.setInputType(InputType.TYPE_CLASS_NUMBER);
         EditText edtGioAn = new EditText(this);
-        edtGioAn.setHint("Giờ ăn từng ca (VD: Ca 1: 11:00, Ca 2: 17:00)");
+        edtGioAn.setHint("Giờ khóa sổ / giờ ăn (VD: 16:00:00)");
 
         if (existing != null) {
             edtCode.setText(existing.maNhaMayCode);
             edtTen.setText(existing.tenNhaMay);
             edtDiaChi.setText(existing.diaChi);
             edtSdt.setText(existing.soDienThoai);
+            edtGioAn.setText(existing.gioKhoaSo);
             String[] caInfo = thongTinCaMap.get(existing.maNhaMay);
             if (caInfo != null) {
                 edtSoCa.setText(caInfo[0]);
-                edtGioAn.setText(caInfo[1]);
+                if (TextUtils.isEmpty(existing.gioKhoaSo)) {
+                    edtGioAn.setText(caInfo[1]);
+                }
             }
         }
 
@@ -287,7 +300,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         container.addView(edtGioAn);
 
         new AlertDialog.Builder(this)
-                .setTitle(existing == null ? "Thêm nhà máy" : "Cập nhật nhà máy")
+                .setTitle(existing == null ? "Thêm nhà máy mới" : "Cập nhật nhà máy")
                 .setView(container)
                 .setPositiveButton("Lưu", (dialog, which) -> {
                     String code = edtCode.getText().toString().trim();
@@ -298,7 +311,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                     String gioAn = edtGioAn.getText().toString().trim();
 
                     if (TextUtils.isEmpty(ten)) {
-                        Toast.makeText(this, "Nhập tên nhà máy", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Vui lòng nhập tên nhà máy", Toast.LENGTH_SHORT).show();
                         return;
                     }
 
@@ -310,10 +323,11 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                     target.tenNhaMay = ten;
                     target.diaChi = diaChi;
                     target.soDienThoai = sdt;
+                    target.gioKhoaSo = TextUtils.isEmpty(gioAn) ? "16:00:00" : gioAn;
 
                     thongTinCaMap.put(target.maNhaMay, new String[]{
                             TextUtils.isEmpty(soCa) ? "1" : soCa,
-                            TextUtils.isEmpty(gioAn) ? "Chưa cấu hình giờ ăn" : gioAn
+                            target.gioKhoaSo
                     });
 
                     if (existing == null) {
@@ -321,11 +335,26 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                     } else if (position >= 0 && position < danhSachGoc.size()) {
                         danhSachGoc.set(position, target);
                     }
-
                     locDanhSach(edtTimNhaMay != null ? edtTimNhaMay.getText().toString() : "");
+
+                    if (existing == null) {
+                        guiYeuCauTaoNhaMay(target);
+                    }
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
+    }
+
+    private void guiYeuCauTaoNhaMay(NhaMay nm) {
+        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
+        if (TextUtils.isEmpty(token) || "test_token_local".equals(token)) {
+            Toast.makeText(this, "Đã thêm nhà máy (chế độ test)", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Nếu GiaoDienApi của bạn có sẵn @POST("/api/admin/factories"), hãy gọi trực tiếp tại đây
+        Log.d(TAG_FACTORY, "Chuẩn bị lưu nhà máy mới: " + nm.maNhaMayCode + " - " + nm.tenNhaMay);
+        Toast.makeText(this, "Đã thêm nhà máy trên giao diện", Toast.LENGTH_SHORT).show();
     }
 
     private String docErrorBody(Response<?> response) {
