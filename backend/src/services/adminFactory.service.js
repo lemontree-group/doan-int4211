@@ -1,4 +1,3 @@
-
 const db = require('../config/db');
 
 const createError = (message, statusCode) => {
@@ -7,45 +6,32 @@ const createError = (message, statusCode) => {
     return error;
 };
 
-// Kiểm tra ID hợp lệ
 const isValidId = (id) =>
     /^\d+$/.test(String(id)) &&
     Number.isSafeInteger(Number(id)) &&
     Number(id) > 0;
 
-// Kiểm tra dữ liệu nhà máy
 const validateFactoryData = (data) => {
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
         throw createError('Dữ liệu nhà máy không hợp lệ', 400);
     }
 
-    const {
-        ma_nha_may_code,
-        ten_nha_may,
-        dia_chi,
-        so_dien_thoai
-    } = data;
+    const { ma_nha_may, ten, dia_chi, don_gia_suat } = data;
 
     if (
-        typeof ma_nha_may_code !== 'string' ||
-        !ma_nha_may_code.trim() ||
-        ma_nha_may_code.trim().length > 20
+        typeof ma_nha_may !== 'string' ||
+        !ma_nha_may.trim() ||
+        ma_nha_may.trim().length > 20
     ) {
-        throw createError(
-            'Mã nhà máy không hợp lệ (tối đa 20 ký tự)',
-            400
-        );
+        throw createError('Mã nhà máy không hợp lệ (tối đa 20 ký tự)', 400);
     }
 
     if (
-        typeof ten_nha_may !== 'string' ||
-        !ten_nha_may.trim() ||
-        ten_nha_may.trim().length > 100
+        typeof ten !== 'string' ||
+        !ten.trim() ||
+        ten.trim().length > 100
     ) {
-        throw createError(
-            'Tên nhà máy không hợp lệ (tối đa 100 ký tự)',
-            400
-        );
+        throw createError('Tên nhà máy không hợp lệ (tối đa 100 ký tự)', 400);
     }
 
     if (
@@ -56,29 +42,40 @@ const validateFactoryData = (data) => {
         throw createError('Địa chỉ không hợp lệ', 400);
     }
 
+    const donGia = Number(don_gia_suat);
+
     if (
-        so_dien_thoai !== undefined &&
-        so_dien_thoai !== null &&
-        (
-            typeof so_dien_thoai !== 'string' ||
-            so_dien_thoai.length > 20
-        )
+        don_gia_suat === undefined ||
+        don_gia_suat === null ||
+        !Number.isFinite(donGia) ||
+        donGia <= 0
     ) {
-        throw createError('Số điện thoại không hợp lệ', 400);
+        throw createError('Đơn giá suất ăn phải lớn hơn 0', 400);
     }
+
+    return {
+        ma_nha_may: ma_nha_may.trim(),
+        ten: ten.trim(),
+        dia_chi: dia_chi?.trim() || null,
+        don_gia_suat: donGia
+    };
 };
+
+const FACTORY_FIELDS = `
+    id,
+    ma_nha_may,
+    ten,
+    dia_chi,
+    gio_khoa_so,
+    don_gia_suat
+`;
 
 // Lấy danh sách nhà máy
 const getFactories = async () => {
     const result = await db.query(
-        `SELECT
-            ma_nha_may,
-            ma_nha_may_code,
-            ten_nha_may,
-            dia_chi,
-            so_dien_thoai
+        `SELECT ${FACTORY_FIELDS}
          FROM public.nha_may
-         ORDER BY ma_nha_may ASC`
+         ORDER BY id ASC`
     );
 
     return result.rows;
@@ -87,18 +84,13 @@ const getFactories = async () => {
 // Xem chi tiết nhà máy
 const getFactoryById = async (id) => {
     if (!isValidId(id)) {
-        throw createError('Mã nhà máy không hợp lệ', 400);
+        throw createError('ID nhà máy không hợp lệ', 400);
     }
 
     const result = await db.query(
-        `SELECT
-            ma_nha_may,
-            ma_nha_may_code,
-            ten_nha_may,
-            dia_chi,
-            so_dien_thoai
+        `SELECT ${FACTORY_FIELDS}
          FROM public.nha_may
-         WHERE ma_nha_may = $1`,
+         WHERE id = $1`,
         [Number(id)]
     );
 
@@ -111,29 +103,24 @@ const getFactoryById = async (id) => {
 
 // Tạo nhà máy
 const createFactory = async (data) => {
-    validateFactoryData(data);
+    const factory = validateFactoryData(data);
 
     try {
         const result = await db.query(
-            `INSERT INTO public.nha_may
-                (
-                    ma_nha_may_code,
-                    ten_nha_may,
-                    dia_chi,
-                    so_dien_thoai
-                )
-             VALUES ($1, $2, $3, $4)
-             RETURNING
+            `INSERT INTO public.nha_may (
                 ma_nha_may,
-                ma_nha_may_code,
-                ten_nha_may,
+                ten,
                 dia_chi,
-                so_dien_thoai`,
+                gio_khoa_so,
+                don_gia_suat
+            )
+            VALUES ($1, $2, $3, TIME '16:00:00', $4)
+            RETURNING ${FACTORY_FIELDS}`,
             [
-                data.ma_nha_may_code.trim(),
-                data.ten_nha_may.trim(),
-                data.dia_chi?.trim() || null,
-                data.so_dien_thoai?.trim() || null
+                factory.ma_nha_may,
+                factory.ten,
+                factory.dia_chi,
+                factory.don_gia_suat
             ]
         );
 
@@ -150,30 +137,26 @@ const createFactory = async (data) => {
 // Cập nhật nhà máy
 const updateFactory = async (id, data) => {
     if (!isValidId(id)) {
-        throw createError('Mã nhà máy không hợp lệ', 400);
+        throw createError('ID nhà máy không hợp lệ', 400);
     }
 
-    validateFactoryData(data);
+    const factory = validateFactoryData(data);
 
     try {
         const result = await db.query(
             `UPDATE public.nha_may
-             SET ma_nha_may_code = $1,
-                 ten_nha_may = $2,
+             SET ma_nha_may = $1,
+                 ten = $2,
                  dia_chi = $3,
-                 so_dien_thoai = $4
-             WHERE ma_nha_may = $5
-             RETURNING
-                ma_nha_may,
-                ma_nha_may_code,
-                ten_nha_may,
-                dia_chi,
-                so_dien_thoai`,
+                 gio_khoa_so = TIME '16:00:00',
+                 don_gia_suat = $4
+             WHERE id = $5
+             RETURNING ${FACTORY_FIELDS}`,
             [
-                data.ma_nha_may_code.trim(),
-                data.ten_nha_may.trim(),
-                data.dia_chi?.trim() || null,
-                data.so_dien_thoai?.trim() || null,
+                factory.ma_nha_may,
+                factory.ten,
+                factory.dia_chi,
+                factory.don_gia_suat,
                 Number(id)
             ]
         );
@@ -195,18 +178,20 @@ const updateFactory = async (id, data) => {
 // Xóa nhà máy
 const deleteFactory = async (id) => {
     if (!isValidId(id)) {
-        throw createError('Mã nhà máy không hợp lệ', 400);
+        throw createError('ID nhà máy không hợp lệ', 400);
     }
 
     const client = await db.pool.connect();
+    let transactionStarted = false;
 
     try {
         await client.query('BEGIN');
+        transactionStarted = true;
 
         const factoryResult = await client.query(
-            `SELECT ma_nha_may
+            `SELECT id
              FROM public.nha_may
-             WHERE ma_nha_may = $1
+             WHERE id = $1
              FOR UPDATE`,
             [Number(id)]
         );
@@ -225,8 +210,16 @@ const deleteFactory = async (id) => {
                 message: 'Không thể xóa nhà máy đang có tài khoản quản lý'
             },
             {
-                table: 'menu',
+                table: 'thuc_don_ngay',
                 message: 'Không thể xóa nhà máy đang có thực đơn'
+            },
+            {
+                table: 'ca_an_nha_may',
+                message: 'Không thể xóa nhà máy đang có ca ăn'
+            },
+            {
+                table: 'phan_anh',
+                message: 'Không thể xóa nhà máy đang có phản ánh'
             }
         ];
 
@@ -234,7 +227,7 @@ const deleteFactory = async (id) => {
             const result = await client.query(
                 `SELECT 1
                  FROM public.${item.table}
-                 WHERE ma_nha_may = $1
+                 WHERE nha_may_id = $1
                  LIMIT 1`,
                 [Number(id)]
             );
@@ -246,15 +239,18 @@ const deleteFactory = async (id) => {
 
         await client.query(
             `DELETE FROM public.nha_may
-             WHERE ma_nha_may = $1`,
+             WHERE id = $1`,
             [Number(id)]
         );
 
         await client.query('COMMIT');
+        transactionStarted = false;
 
-        return { ma_nha_may: Number(id) };
+        return { id: Number(id) };
     } catch (error) {
-        await client.query('ROLLBACK');
+        if (transactionStarted) {
+            await client.query('ROLLBACK');
+        }
 
         if (error.code === '23503') {
             throw createError(
