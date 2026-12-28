@@ -19,11 +19,11 @@ import retrofit2.http.Query;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiDangNhap;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauDangNhap;
-import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTaoSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTrangThaiSuatAn;
 
 public interface GiaoDienApi {
 
+    // --- He thong & Xac thuc ---
     @GET("/api/health")
     Call<ResponseBody> kiemTraHeThong();
 
@@ -36,6 +36,7 @@ public interface GiaoDienApi {
     @GET("/api/auth/admin-only")
     Call<ResponseBody> kiemTraQuyenQuanTri(@Header("Authorization") String token);
 
+    // --- 3.1. Quan ly nha may ---
     @GET("/api/admin/factories")
     Call<JsonElement> layDanhSachNhaMay(@Header("Authorization") String token);
 
@@ -51,37 +52,34 @@ public interface GiaoDienApi {
     @DELETE("/api/admin/factories/{id}")
     Call<ResponseBody> xoaNhaMay(@Header("Authorization") String token, @Path("id") String id);
 
-    @POST("/api/admin/dishes")
-    Call<PhanHoiSuatAn> taoSuatAn(
-            @Header("Authorization") String token,
-            @Body YeuCauTaoSuatAn yeuCau
-    );
+    // --- 3.2. Quan ly tai khoan nhan vien can tin ---
+    @GET("/api/admin/accounts")
+    Call<JsonElement> layDanhSachTaiKhoan(@Header("Authorization") String token);
 
-    @POST("/api/admin/dishes")
-    Call<PhanHoiSuatAn> taoSuatAnJson(
-            @Header("Authorization") String token,
-            @Body JsonObject body
-    );
+    @GET("/api/admin/accounts/{id}")
+    Call<ResponseBody> layChiTietTaiKhoan(@Header("Authorization") String token, @Path("id") String id);
 
-    @PUT("/api/admin/dishes/{id}")
-    Call<PhanHoiSuatAn> capNhatSuatAn(
-            @Header("Authorization") String token,
-            @Path("id") String id,
-            @Body YeuCauTaoSuatAn body
-    );
+    @POST("/api/admin/accounts")
+    Call<ResponseBody> taoTaiKhoan(@Header("Authorization") String token, @Body Map<String, Object> duLieu);
 
+    @PUT("/api/admin/accounts/{id}")
+    Call<ResponseBody> capNhatTaiKhoan(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
+
+    @PATCH("/api/admin/accounts/{id}/password")
+    Call<ResponseBody> datLaiMatKhauTaiKhoan(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
+
+    // --- 3.3. Quan ly mon an ---
     @GET("/api/admin/dishes")
     Call<JsonElement> layDanhSachMenus(@Header("Authorization") String token);
 
-    @PUT("/api/admin/dishes/{id}")
-    Call<PhanHoiSuatAn> capNhatTrangThaiSuatAn(
-            @Header("Authorization") String token,
-            @Path("id") String id,
-            @Body YeuCauTrangThaiSuatAn body
-    );
-
     @GET("/api/admin/dishes/{id}")
     Call<ResponseBody> layChiTietMonAn(@Header("Authorization") String token, @Path("id") String id);
+
+    @POST("/api/admin/dishes")
+    Call<PhanHoiSuatAn> taoSuatAnJson(@Header("Authorization") String token, @Body JsonObject body);
+
+    @PUT("/api/admin/dishes/{id}")
+    Call<PhanHoiSuatAn> capNhatTrangThaiSuatAn(@Header("Authorization") String token, @Path("id") String id, @Body YeuCauTrangThaiSuatAn body);
 
     @PUT("/api/admin/dishes/{id}")
     Call<ResponseBody> capNhatMonAn(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
@@ -89,23 +87,64 @@ public interface GiaoDienApi {
     @DELETE("/api/admin/dishes/{id}")
     Call<ResponseBody> xoaMonAn(@Header("Authorization") String token, @Path("id") String id);
 
+    // --- 3.4. Quan ly dinh muc nguyen lieu ---
     @GET("/api/admin/norms")
-    Call<ResponseBody> layDanhSachDinhMuc(@Header("Authorization") String token);
+    Call<JsonElement> layDanhSachDinhMuc(@Header("Authorization") String token);
 
-    @GET("/api/admin/shifts")
-    Call<ResponseBody> layDanhSachCaAn(@Header("Authorization") String token);
+    @GET("/api/admin/norms/{monAnId}")
+    Call<JsonElement> layDinhMucTheoMon(@Header("Authorization") String token, @Path("monAnId") String monAnId);
 
-    @GET("/api/admin/menus")
-    Call<ResponseBody> layDanhSachThucDon(@Header("Authorization") String token);
+    @POST("/api/admin/norms")
+    Call<ResponseBody> taoDinhMuc(@Header("Authorization") String token, @Body Map<String, Object> duLieu);
 
-    // Chốt suất: đổi đường dẫn dưới đây theo đúng route thật của backend trước khi chạy
-    @POST("/api/admin/menus/{id}/lock")
-    Call<ResponseBody> chotSuatThucDon(
+    @PUT("/api/admin/norms/{monAnId}/{nguyenLieu}")
+    Call<ResponseBody> capNhatDinhMuc(
             @Header("Authorization") String token,
-            @Path("id") String id,
+            @Path("monAnId") String monAnId,
+            @Path("nguyenLieu") String nguyenLieu,
             @Body Map<String, Object> duLieu
     );
 
+    @DELETE("/api/admin/norms/{monAnId}/{nguyenLieu}")
+    Call<ResponseBody> xoaDinhMuc(
+            @Header("Authorization") String token,
+            @Path("monAnId") String monAnId,
+            @Path("nguyenLieu") String nguyenLieu
+    );
+
+    // --- 3.5. Quan ly ca an ---
+    @GET("/api/admin/shifts")
+    Call<JsonElement> layDanhSachCaAn(@Header("Authorization") String token);
+
+    @GET("/api/admin/shifts/{id}")
+    Call<ResponseBody> layChiTietCaAn(@Header("Authorization") String token, @Path("id") String id);
+
+    @POST("/api/admin/shifts")
+    Call<ResponseBody> taoCaAn(@Header("Authorization") String token, @Body Map<String, Object> duLieu);
+
+    @PUT("/api/admin/shifts/{id}")
+    Call<ResponseBody> capNhatCaAn(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
+
+    @DELETE("/api/admin/shifts/{id}")
+    Call<ResponseBody> xoaCaAn(@Header("Authorization") String token, @Path("id") String id);
+
+    // --- 3.6. Quan ly thuc don ---
+    @GET("/api/admin/menus")
+    Call<JsonElement> layDanhSachThucDon(@Header("Authorization") String token);
+
+    @GET("/api/admin/menus/{id}")
+    Call<ResponseBody> layChiTietThucDon(@Header("Authorization") String token, @Path("id") String id);
+
+    @POST("/api/admin/menus")
+    Call<ResponseBody> taoThucDon(@Header("Authorization") String token, @Body Map<String, Object> duLieu);
+
+    @PUT("/api/admin/menus/{id}")
+    Call<ResponseBody> capNhatThucDon(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
+
+    @DELETE("/api/admin/menus/{id}")
+    Call<ResponseBody> xoaThucDon(@Header("Authorization") String token, @Path("id") String id);
+
+    // --- 3.7. Tra cuu va xac nhan nhan suat an ---
     @GET("/api/receipts/lookup")
     Call<ResponseBody> traCuuPhieuSuatAn(@Header("Authorization") String token, @Query("code") String maPhieu);
 
@@ -115,22 +154,31 @@ public interface GiaoDienApi {
     @POST("/api/receipts/{id}/adjustment")
     Call<ResponseBody> dieuChinhNhanNham(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
 
+    // --- 3.8. Bao cao va thong ke ---
     @GET("/api/reports/summary")
-    Call<ResponseBody> layBaoCaoTongHop(
+    Call<JsonElement> layBaoCaoTongHop(
             @Header("Authorization") String token,
             @Query("factoryId") String maNhaMay,
             @Query("date") String ngay
     );
 
     @GET("/api/reports/ingredients")
-    Call<ResponseBody> layBaoCaoNguyenLieu(
+    Call<JsonElement> layBaoCaoNguyenLieu(
             @Header("Authorization") String token,
             @Query("factoryId") String maNhaMay,
             @Query("date") String ngay
     );
 
+    // --- 3.9. Quan ly danh gia ---
+    @GET("/api/reviews")
+    Call<JsonElement> layDanhSachDanhGia(@Header("Authorization") String token);
+
+    @GET("/api/reviews/summary")
+    Call<JsonElement> layTongHopDanhGia(@Header("Authorization") String token);
+
+    // --- 3.10. Quan ly phan anh ---
     @GET("/api/feedback")
-    Call<ResponseBody> layDanhSachPhanAnh(@Header("Authorization") String token);
+    Call<JsonElement> layDanhSachPhanAnh(@Header("Authorization") String token);
 
     @PATCH("/api/feedback/{id}")
     Call<ResponseBody> capNhatTrangThaiPhanAnh(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);

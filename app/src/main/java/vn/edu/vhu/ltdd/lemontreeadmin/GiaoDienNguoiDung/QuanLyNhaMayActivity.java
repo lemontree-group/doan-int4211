@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -96,26 +97,23 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         taiDanhSachNhaMayTuApi();
     }
 
+    private String layAuthHeader() {
+        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
+        if (TextUtils.isEmpty(token) || "test_token_local".equals(token)) return "";
+        return token.startsWith("Bearer ") ? token : "Bearer " + token;
+    }
+
     private void taiDanhSachNhaMayTuApi() {
         if (progressBar != null) progressBar.setVisibility(ProgressBar.VISIBLE);
         if (tvTrong != null) tvTrong.setVisibility(TextView.GONE);
 
-        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
-        if (TextUtils.isEmpty(token)) {
+        String authHeader = layAuthHeader();
+        if (TextUtils.isEmpty(authHeader)) {
             if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
             Toast.makeText(this, "Chưa có token đăng nhập, dùng dữ liệu mẫu", Toast.LENGTH_SHORT).show();
             taiDuLieuMau();
             return;
         }
-
-        if ("test_token_local".equals(token)) {
-            if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
-            Toast.makeText(this, "Đang dùng dữ liệu mẫu (chế độ test)", Toast.LENGTH_SHORT).show();
-            taiDuLieuMau();
-            return;
-        }
-
-        String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
 
         giaoDienApi.layDanhSachNhaMay(authHeader).enqueue(new Callback<JsonElement>() {
             @Override
@@ -128,12 +126,8 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                     danhSachGoc.clear();
                     danhSachGoc.addAll(dsMoi);
                     locDanhSach(edtTimNhaMay != null ? edtTimNhaMay.getText().toString() : "");
-                    Log.d(TAG_FACTORY, "goc=" + danhSachGoc.size()
-                            + " | hien=" + danhSachNhaMay.size()
-                            + " | adapterCount=" + (adapter != null ? adapter.getItemCount() : -1));
                 } else if (response.code() == 401 || response.code() == 403) {
-                    Log.e(TAG_FACTORY, "GET /api/admin/factories code=" + response.code()
-                            + " | body=" + docErrorBody(response));
+                    Log.e(TAG_FACTORY, "GET /api/admin/factories " + response.code() + ": " + docErrorBody(response));
                     Toast.makeText(
                             QuanLyNhaMayActivity.this,
                             "Không đủ quyền hoặc token bị từ chối (" + response.code() + "), dùng dữ liệu mẫu",
@@ -141,8 +135,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                     ).show();
                     taiDuLieuMau();
                 } else {
-                    Log.e(TAG_FACTORY, "GET /api/admin/factories code=" + response.code()
-                            + " | body=" + docErrorBody(response));
+                    Log.e(TAG_FACTORY, "GET /api/admin/factories " + response.code() + ": " + docErrorBody(response));
                     Toast.makeText(
                             QuanLyNhaMayActivity.this,
                             "Lỗi tải danh sách nhà máy: " + response.code(),
@@ -331,30 +324,135 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                     });
 
                     if (existing == null) {
-                        danhSachGoc.add(0, target);
-                    } else if (position >= 0 && position < danhSachGoc.size()) {
-                        danhSachGoc.set(position, target);
-                    }
-                    locDanhSach(edtTimNhaMay != null ? edtTimNhaMay.getText().toString() : "");
-
-                    if (existing == null) {
                         guiYeuCauTaoNhaMay(target);
+                    } else {
+                        guiYeuCauCapNhatNhaMay(target, position);
                     }
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
     }
 
+    private Map<String, Object> taoBodyNhaMay(NhaMay nm) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("ma_nha_may", nm.maNhaMayCode != null ? nm.maNhaMayCode : "");
+        body.put("ten_nha_may", nm.tenNhaMay != null ? nm.tenNhaMay : "");
+        body.put("dia_chi", nm.diaChi != null ? nm.diaChi : "");
+        body.put("so_dien_thoai", nm.soDienThoai != null ? nm.soDienThoai : "");
+        body.put("gio_khoa_so", nm.gioKhoaSo != null ? nm.gioKhoaSo : "16:00:00");
+        return body;
+    }
+
     private void guiYeuCauTaoNhaMay(NhaMay nm) {
-        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
-        if (TextUtils.isEmpty(token) || "test_token_local".equals(token)) {
+        String authHeader = layAuthHeader();
+        if (TextUtils.isEmpty(authHeader)) {
+            danhSachGoc.add(0, nm);
+            locDanhSach(edtTimNhaMay != null ? edtTimNhaMay.getText().toString() : "");
             Toast.makeText(this, "Đã thêm nhà máy (chế độ test)", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Nếu GiaoDienApi của bạn có sẵn @POST("/api/admin/factories"), hãy gọi trực tiếp tại đây
-        Log.d(TAG_FACTORY, "Chuẩn bị lưu nhà máy mới: " + nm.maNhaMayCode + " - " + nm.tenNhaMay);
-        Toast.makeText(this, "Đã thêm nhà máy trên giao diện", Toast.LENGTH_SHORT).show();
+        if (progressBar != null) progressBar.setVisibility(ProgressBar.VISIBLE);
+        giaoDienApi.taoNhaMay(authHeader, taoBodyNhaMay(nm)).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
+                if (response.isSuccessful()) {
+                    Toast.makeText(QuanLyNhaMayActivity.this, "Đã tạo nhà máy mới", Toast.LENGTH_SHORT).show();
+                    taiDanhSachNhaMayTuApi();
+                } else {
+                    Log.e(TAG_FACTORY, "POST /api/admin/factories " + response.code() + ": " + docErrorBody(response));
+                    Toast.makeText(QuanLyNhaMayActivity.this, "Lỗi tạo nhà máy: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
+                Log.e(TAG_FACTORY, "POST /api/admin/factories failure: " + t.getMessage(), t);
+                Toast.makeText(QuanLyNhaMayActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void guiYeuCauCapNhatNhaMay(NhaMay nm, int position) {
+        String authHeader = layAuthHeader();
+        if (TextUtils.isEmpty(authHeader)) {
+            if (position >= 0 && position < danhSachGoc.size()) {
+                danhSachGoc.set(position, nm);
+            }
+            locDanhSach(edtTimNhaMay != null ? edtTimNhaMay.getText().toString() : "");
+            Toast.makeText(this, "Đã cập nhật nhà máy (chế độ test)", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (progressBar != null) progressBar.setVisibility(ProgressBar.VISIBLE);
+        giaoDienApi.capNhatNhaMay(authHeader, String.valueOf(nm.maNhaMay), taoBodyNhaMay(nm))
+                .enqueue(new Callback<ResponseBody>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                        if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
+                        if (response.isSuccessful()) {
+                            Toast.makeText(QuanLyNhaMayActivity.this, "Đã cập nhật nhà máy", Toast.LENGTH_SHORT).show();
+                            taiDanhSachNhaMayTuApi();
+                        } else {
+                            Log.e(TAG_FACTORY, "PUT /api/admin/factories/" + nm.maNhaMay + " " + response.code()
+                                    + ": " + docErrorBody(response));
+                            Toast.makeText(QuanLyNhaMayActivity.this, "Lỗi cập nhật: " + response.code(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                        if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
+                        Log.e(TAG_FACTORY, "PUT /api/admin/factories failure: " + t.getMessage(), t);
+                        Toast.makeText(QuanLyNhaMayActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void xacNhanXoaNhaMay(NhaMay nm, int position) {
+        if (nm == null) return;
+        String ten = !TextUtils.isEmpty(nm.tenNhaMay) ? nm.tenNhaMay : ("Nhà máy #" + nm.maNhaMay);
+        new AlertDialog.Builder(this)
+                .setTitle("Xóa nhà máy")
+                .setMessage("Bạn có chắc muốn xóa \"" + ten + "\" không?")
+                .setPositiveButton("Xóa", (d, w) -> guiYeuCauXoaNhaMay(nm, position))
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void guiYeuCauXoaNhaMay(NhaMay nm, int position) {
+        String authHeader = layAuthHeader();
+        if (TextUtils.isEmpty(authHeader)) {
+            danhSachGoc.remove(nm);
+            locDanhSach(edtTimNhaMay != null ? edtTimNhaMay.getText().toString() : "");
+            Toast.makeText(this, "Đã xóa nhà máy (chế độ test)", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (progressBar != null) progressBar.setVisibility(ProgressBar.VISIBLE);
+        giaoDienApi.xoaNhaMay(authHeader, String.valueOf(nm.maNhaMay)).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
+                if (response.isSuccessful()) {
+                    Toast.makeText(QuanLyNhaMayActivity.this, "Đã xóa nhà máy", Toast.LENGTH_SHORT).show();
+                    taiDanhSachNhaMayTuApi();
+                } else {
+                    Log.e(TAG_FACTORY, "DELETE /api/admin/factories/" + nm.maNhaMay + " " + response.code()
+                            + ": " + docErrorBody(response));
+                    Toast.makeText(QuanLyNhaMayActivity.this, "Lỗi xóa nhà máy: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                if (progressBar != null) progressBar.setVisibility(ProgressBar.GONE);
+                Log.e(TAG_FACTORY, "DELETE /api/admin/factories failure: " + t.getMessage(), t);
+                Toast.makeText(QuanLyNhaMayActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private String docErrorBody(Response<?> response) {
