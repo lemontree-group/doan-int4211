@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 
@@ -5,12 +6,12 @@ const registrationController = require('../controllers/registration.controller')
 
 const {
     authenticateToken,
-    authorizeRoles
+    requireWorker
 } = require('../middleware/auth.middleware');
 
 // Tất cả API chỉ dành cho công nhân đã đăng nhập
 router.use(authenticateToken);
-router.use(authorizeRoles('CONG_NHAN'));
+router.use(requireWorker);
 
 // Đăng ký suất ăn
 router.post('/', registrationController.createRegistration);
@@ -20,6 +21,9 @@ router.get('/', registrationController.getRegistrations);
 
 // Xem chi tiết đăng ký
 router.get('/:id', registrationController.getRegistrationById);
+
+// Thay đổi danh sách món
+router.put('/:id/items', registrationController.updateRegistrationItems);
 
 // Hủy đăng ký
 router.delete('/:id', registrationController.cancelRegistration);
