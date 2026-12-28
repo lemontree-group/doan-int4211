@@ -1,42 +1,59 @@
+
 const db = require('../config/db');
 
-// Lấy thực đơn theo nhà máy và khoảng ngày
-const getMenusByFactory = async (maNhaMay, tuNgay = null, denNgay = null) => {
+// Lấy thực đơn theo ID nhà máy và khoảng ngày
+const getMenusByFactory = async (nhaMayId, tuNgay = null, denNgay = null) => {
     const sql = `
         SELECT
-            mn.ma_menu,
-            mn.ma_nha_may,
-            nm.ma_nha_may_code,
-            nm.ten_nha_may,
-            TO_CHAR(mn.ngay_ap_dung, 'YYYY-MM-DD') AS ngay_ap_dung,
-            mn.thoi_diem_chot,
-            mn.ghi_chu,
-            mma.loai_suat,
-            ma.ma_mon,
-            ma.ten_mon,
+            td.id AS thuc_don_ngay_id,
+            TO_CHAR(td.ngay, 'YYYY-MM-DD') AS ngay,
+            td.nha_may_id,
+            nm.ma_nha_may,
+            nm.ten AS ten_nha_may,
+            nm.gio_khoa_so,
+            nm.don_gia_suat,
+            td.da_khoa,
+	    td.gioi_han_suat,
+
+            ma.id AS mon_an_id,
+            ma.ten AS ten_mon,
+            ma.loai AS loai_mon,
             ma.mo_ta,
-            ma.gia,
             ma.anh_url,
-            ma.nguyen_lieu,
-            ma.canh_bao_di_ung
-        FROM public.menu mn
+            ma.canh_bao_di_ung,
+
+            COALESCE(
+                (
+                    SELECT STRING_AGG(
+                        d.nguyen_lieu || ': ' ||
+                        d.so_gam_moi_suat::text || 'g',
+                        ', ' ORDER BY d.nguyen_lieu
+                    )
+                    FROM public.dinh_muc d
+                    WHERE d.mon_an_id = ma.id
+                ),
+                ''
+            ) AS nguyen_lieu
+
+        FROM public.thuc_don_ngay td
         JOIN public.nha_may nm
-            ON mn.ma_nha_may = nm.ma_nha_may
-        JOIN public.menu_mon_an mma
-            ON mn.ma_menu = mma.ma_menu
+            ON nm.id = td.nha_may_id
         JOIN public.mon_an ma
-            ON mma.ma_mon = ma.ma_mon
-        WHERE mn.ma_nha_may = $1
-          AND ($2::date IS NULL OR mn.ngay_ap_dung >= $2::date)
-          AND ($3::date IS NULL OR mn.ngay_ap_dung <= $3::date)
+            ON ma.id = td.mon_an_id
+
+        WHERE td.nha_may_id = $1
+          AND ($2::date IS NULL OR td.ngay >= $2::date)
+          AND ($3::date IS NULL OR td.ngay <= $3::date)
+
         ORDER BY
-            mn.ngay_ap_dung,
-            mma.loai_suat,
-            ma.ten_mon;
+            td.ngay,
+            ma.loai,
+            ma.ten,
+            td.id;
     `;
 
     const result = await db.query(sql, [
-        maNhaMay,
+        nhaMayId,
         tuNgay,
         denNgay
     ]);
