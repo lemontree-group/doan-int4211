@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingTop="40dp"
+    android:paddingBottom="12dp">
+
+    <Button
+        android:id="@+id/btnQuayLaiBaoCao"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Quay lại" />
+
+    <EditText
+        android:id="@+id/edtMaNhaMayBaoCao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Mã nhà máy (factoryId)" />
+
+    <EditText
+        android:id="@+id/edtNgayBaoCao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:hint="Ngày (YYYY-MM-DD)" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnBaoCaoTongHop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Tổng hợp suất" />
+
+        <Button
+            android:id="@+id/btnBaoCaoNguyenLieu"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="Nguyên liệu" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/tvNoiDungBaoCao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Chọn loại báo cáo để xem"
+            android:textIsSelectable="true" />
+    </ScrollView>
+</LinearLayout>
