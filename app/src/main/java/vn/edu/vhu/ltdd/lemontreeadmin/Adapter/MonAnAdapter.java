@@ -20,8 +20,13 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
         void onDoiTrangThai(MonAn monAn, boolean trangThaiMoi);
     }
 
+    public interface OnXoaMonListener {
+        void onXoaMon(MonAn monAn, int position);
+    }
+
     private final List<MonAn> danhSach = new ArrayList<>();
     private OnDoiTrangThaiListener listener;
+    private OnXoaMonListener xoaListener;
 
     public MonAnAdapter(List<MonAn> danhSach) {
         capNhatDanhSach(danhSach);
@@ -41,6 +46,10 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
 
     public void setOnDoiTrangThaiListener(OnDoiTrangThaiListener listener) {
         this.listener = listener;
+    }
+
+    public void setOnXoaMonListener(OnXoaMonListener xoaListener) {
+        this.xoaListener = xoaListener;
     }
 
     @NonNull
@@ -96,6 +105,21 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
                     listener.onDoiTrangThai(item, true);
                 }
             }
+        });
+
+        holder.itemView.setOnLongClickListener(v -> {
+            if (xoaListener != null) {
+                int pos = holder.getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos >= danhSach.size()) {
+                    return false;
+                }
+                MonAn item = danhSach.get(pos);
+                if (item != null) {
+                    xoaListener.onXoaMon(item, pos);
+                    return true;
+                }
+            }
+            return false;
         });
     }
 

@@ -26,8 +26,11 @@ import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -36,8 +39,6 @@ import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.CauHinhApiClient;
 import vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang.GiaoDienApi;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.MonAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiSuatAn;
-import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTaoSuatAn;
-import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTrangThaiSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class QuanLyMonAnActivity extends AppCompatActivity {
@@ -68,7 +69,10 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
 
         adapter = new MonAnAdapter(danhSachMonAn);
         adapter.setOnDoiTrangThaiListener((monAn, trangThaiMoi) ->
-                doiTrangThaiSuatAn(monAn.maMon, trangThaiMoi)
+                doiTrangThaiSuatAn(monAn, trangThaiMoi)
+        );
+        adapter.setOnXoaMonListener((monAn, position) ->
+                xacNhanXoaMonAn(monAn, position)
         );
         rvMonAn.setAdapter(adapter);
 
@@ -168,10 +172,21 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         }
 
         String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
-        YeuCauTaoSuatAn yeuCau = new YeuCauTaoSuatAn(tenMon, moTa, calo, loai, canhBaoDiUng);
+
+        JsonObject body = new JsonObject();
+        body.addProperty("ten", tenMon);
+        body.addProperty("ten_mon", tenMon);
+        body.addProperty("mo_ta", moTa);
+        body.addProperty("loai", loai);
+        body.addProperty("calo", calo);
+        if (canhBaoDiUng != null) {
+            body.addProperty("canh_bao_di_ung", canhBaoDiUng);
+        }
+
+        Log.d(TAG_403, "POST /api/admin/dishes body=" + body);
 
         if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
-        giaoDienApi.taoSuatAn(authHeader, yeuCau).enqueue(new Callback<PhanHoiSuatAn>() {
+        giaoDienApi.taoSuatAnJson(authHeader, body).enqueue(new Callback<PhanHoiSuatAn>() {
             @Override
             public void onResponse(@NonNull Call<PhanHoiSuatAn> call, @NonNull Response<PhanHoiSuatAn> response) {
                 if (progressBar != null) progressBar.setVisibility(View.GONE);
@@ -337,7 +352,10 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         }
     }
 
-    private void doiTrangThaiSuatAn(int maSuatAn, boolean dangPhucVuMoi) {
+    private void doiTrangThaiSuatAn(MonAn monAn, boolean dangPhucVuMoi) {
+        if (monAn == null) return;
+        int maSuatAn = monAn.maMon;
+
         String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "");
         if (TextUtils.isEmpty(token)) {
             Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
@@ -355,18 +373,32 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         }
 
         String authHeader = cleanToken.startsWith("Bearer ") ? cleanToken : "Bearer " + cleanToken;
-        YeuCauTrangThaiSuatAn body = new YeuCauTrangThaiSuatAn(dangPhucVuMoi);
+        String tenHienTai = (monAn.tenMon != null && !monAn.tenMon.trim().isEmpty())
+                ? monAn.tenMon.trim()
+                : "Món ăn #" + maSuatAn;
 
-        giaoDienApi.capNhatTrangThaiSuatAn(authHeader, String.valueOf(maSuatAn), body)
-                .enqueue(new Callback<PhanHoiSuatAn>() {
+        Map<String, Object> body = new HashMap<>();
+        body.put("ten", tenHienTai);
+        body.put("ten_mon", tenHienTai);
+        body.put("mo_ta", monAn.moTa != null ? monAn.moTa : "");
+        body.put("loai", (monAn.loai != null && !monAn.loai.trim().isEmpty()) ? monAn.loai.trim() : "THUONG");
+        body.put("calo", monAn.calo);
+        if (monAn.canhBaoDiUng != null && !monAn.canhBaoDiUng.trim().isEmpty()) {
+            body.put("canh_bao_di_ung", monAn.canhBaoDiUng.trim());
+        }
+        body.put("dang_phuc_vu", dangPhucVuMoi);
+
+        giaoDienApi.capNhatMonAn(authHeader, String.valueOf(maSuatAn), body)
+                .enqueue(new Callback<ResponseBody>() {
                     @Override
-                    public void onResponse(@NonNull Call<PhanHoiSuatAn> call, @NonNull Response<PhanHoiSuatAn> response) {
-                        if (response.isSuccessful() && response.body() != null) {
+                    public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                        if (response.isSuccessful()) {
                             Toast.makeText(
                                     QuanLyMonAnActivity.this,
                                     dangPhucVuMoi ? "Đã bật phục vụ món ăn" : "Đã tắt phục vụ món ăn",
                                     Toast.LENGTH_SHORT
                             ).show();
+                            taiDanhSachMonAnTuApi();
                         } else if (response.code() == 401) {
                             Log.e(TAG_403, "PUT /api/admin/dishes/" + maSuatAn + " 401: " + docErrorBody(response));
                             Toast.makeText(QuanLyMonAnActivity.this, "Token hết hạn hoặc không hợp lệ (401)", Toast.LENGTH_SHORT).show();
@@ -380,11 +412,88 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<PhanHoiSuatAn> call, @NonNull Throwable t) {
+                    public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
                         Log.e(TAG_403, "PUT /api/admin/dishes/" + maSuatAn + " failure: " + t.getMessage(), t);
                         Toast.makeText(QuanLyMonAnActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private void xacNhanXoaMonAn(MonAn monAn, int position) {
+        if (monAn == null) return;
+        String tenHienThi = (monAn.tenMon != null && !monAn.tenMon.trim().isEmpty())
+                ? monAn.tenMon.trim()
+                : ("Món #" + monAn.maMon);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Xóa món ăn")
+                .setMessage("Bạn có chắc muốn xóa \"" + tenHienThi + "\" không?")
+                .setPositiveButton("Xóa", (dialog, which) -> thucHienXoaMonAn(monAn, position))
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void thucHienXoaMonAn(MonAn monAn, int position) {
+        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
+        if (TextUtils.isEmpty(token)) {
+            Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if ("test_token_local".equals(token)) {
+            xoaMonTrongDanhSachLocal(monAn, position);
+            Toast.makeText(this, "Đã xóa món ăn (chế độ test)", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+
+        giaoDienApi.xoaMonAn(authHeader, String.valueOf(monAn.maMon))
+                .enqueue(new Callback<ResponseBody>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                        if (progressBar != null) progressBar.setVisibility(View.GONE);
+                        if (response.isSuccessful()) {
+                            Toast.makeText(QuanLyMonAnActivity.this, "Đã xóa món ăn!", Toast.LENGTH_SHORT).show();
+                            taiDanhSachMonAnTuApi();
+                        } else if (response.code() == 401 || response.code() == 403) {
+                            Log.e(TAG_403, "DELETE /api/admin/dishes/" + monAn.maMon + " " + response.code()
+                                    + ": " + docErrorBody(response));
+                            Toast.makeText(
+                                    QuanLyMonAnActivity.this,
+                                    "Không đủ quyền xóa món ăn (" + response.code() + ")",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        } else {
+                            Log.e(TAG_403, "DELETE /api/admin/dishes/" + monAn.maMon + " " + response.code()
+                                    + ": " + docErrorBody(response));
+                            Toast.makeText(
+                                    QuanLyMonAnActivity.this,
+                                    "Lỗi xóa món ăn: " + response.code(),
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                        if (progressBar != null) progressBar.setVisibility(View.GONE);
+                        Log.e(TAG_403, "DELETE /api/admin/dishes/" + monAn.maMon + " failure: " + t.getMessage(), t);
+                        Toast.makeText(QuanLyMonAnActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void xoaMonTrongDanhSachLocal(MonAn monAn, int position) {
+        danhSachMonAn.remove(monAn);
+        if (position >= 0 && position < danhSachMonAn.size() && danhSachMonAn.get(position) == monAn) {
+            danhSachMonAn.remove(position);
+        }
+        adapter.capNhatDanhSach(danhSachMonAn);
+        if (tvTrong != null) {
+            tvTrong.setVisibility(danhSachMonAn.isEmpty() ? View.VISIBLE : View.GONE);
+        }
     }
 
     private String docErrorBody(Response<?> response) {

@@ -1,6 +1,7 @@
 package vn.edu.vhu.ltdd.lemontreeadmin.KetNoiMang;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
 import java.util.Map;
 
@@ -56,6 +57,12 @@ public interface GiaoDienApi {
             @Body YeuCauTaoSuatAn yeuCau
     );
 
+    @POST("/api/admin/dishes")
+    Call<PhanHoiSuatAn> taoSuatAnJson(
+            @Header("Authorization") String token,
+            @Body JsonObject body
+    );
+
     @PUT("/api/admin/dishes/{id}")
     Call<PhanHoiSuatAn> capNhatSuatAn(
             @Header("Authorization") String token,
@@ -90,6 +97,14 @@ public interface GiaoDienApi {
 
     @GET("/api/admin/menus")
     Call<ResponseBody> layDanhSachThucDon(@Header("Authorization") String token);
+
+    // Chốt suất: đổi đường dẫn dưới đây theo đúng route thật của backend trước khi chạy
+    @POST("/api/admin/menus/{id}/lock")
+    Call<ResponseBody> chotSuatThucDon(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @Body Map<String, Object> duLieu
+    );
 
     @GET("/api/receipts/lookup")
     Call<ResponseBody> traCuuPhieuSuatAn(@Header("Authorization") String token, @Query("code") String maPhieu);
