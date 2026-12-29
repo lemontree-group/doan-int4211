@@ -1,6 +1,7 @@
 package vn.edu.vhu.ltdd.lemontreeadmin.GiaoDienNguoiDung;
 
 import android.app.AlertDialog;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -20,10 +21,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -35,6 +39,8 @@ import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class QuanLyDinhMucActivity extends AppCompatActivity {
     private static final String TAG = "DINH_MUC_3_4";
+    private static final int MIN_MON_ID = 1;
+    private static final int MAX_MON_ID = 25;
 
     private GiaoDienApi giaoDienApi;
     private ListView lvDinhMuc;
@@ -115,11 +121,70 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
         });
     }
 
+    private List<Integer> layDanhSachMonIdHopLe() {
+        Set<Integer> ids = new LinkedHashSet<>();
+        for (JsonObject obj : danhSachDinhMuc) {
+            String idStr = layChuoi(obj, "mon_an_id", "dish_id", "").trim();
+            if (TextUtils.isEmpty(idStr)) continue;
+            try {
+                int id = Integer.parseInt(idStr);
+                if (id >= MIN_MON_ID && id <= MAX_MON_ID) {
+                    ids.add(id);
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        if (ids.isEmpty()) {
+            for (int i = MIN_MON_ID; i <= MAX_MON_ID; i++) {
+                ids.add(i);
+            }
+        }
+        return new ArrayList<>(ids);
+    }
+
+    private int goiYMonIdTiepTheo() {
+        int maxId = 0;
+        for (JsonObject obj : danhSachDinhMuc) {
+            String idStr = layChuoi(obj, "mon_an_id", "dish_id", "").trim();
+            if (TextUtils.isEmpty(idStr)) continue;
+            try {
+                int id = Integer.parseInt(idStr);
+                if (id >= MIN_MON_ID && id <= MAX_MON_ID && id > maxId) {
+                    maxId = id;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        int next = maxId > 0 ? maxId + 1 : MIN_MON_ID;
+        return Math.min(next, MAX_MON_ID);
+    }
+
     private void hienHopThoaiThemDinhMuc() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad, pad, pad);
+
+        List<Integer> monIds = layDanhSachMonIdHopLe();
+        final int[] selectedMonId = {goiYMonIdTiepTheo()};
+
+        Button btnChonMon = new Button(this);
+        btnChonMon.setText("Mã món: #" + selectedMonId[0] + " (chọn 1 - 25)");
+        btnChonMon.setAllCaps(false);
+        btnChonMon.setOnClickListener(v -> {
+            String[] labels = new String[monIds.size()];
+            for (int i = 0; i < monIds.size(); i++) {
+                labels[i] = "Món #" + monIds.get(i);
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("Chọn mã món ăn (1 - 25)")
+                    .setItems(labels, (d, which) -> {
+                        selectedMonId[0] = monIds.get(which);
+                        btnChonMon.setText("Mã món: #" + selectedMonId[0] + " (chọn 1 - 25)");
+                    })
+                    .show();
+        });
+        box.addView(btnChonMon);
 
         EditText edtNguyenLieu = new EditText(this);
         edtNguyenLieu.setHint("Tên nguyên liệu (VD: Thịt ba rọi)");
@@ -154,6 +219,12 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
                         return;
                     }
 
+                    int monId = selectedMonId[0];
+                    if (monId < MIN_MON_ID || monId > MAX_MON_ID) {
+                        Toast.makeText(this, "Mã món ăn chỉ được từ 1 đến 25", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
                     double soGam;
                     try {
                         soGam = Double.parseDouble(gamStr.replace(",", "."));
@@ -163,6 +234,7 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
                     }
 
                     Map<String, Object> body = new HashMap<>();
+                    body.put("mon_an_id", monId);
                     body.put("nguyen_lieu", nl);
                     body.put("so_gam_moi_suat", soGam);
                     body.put("so_luong", soGam);
@@ -221,7 +293,8 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
             Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
             return;
         }
-        giaoDienApi.xoaDinhMuc(auth, monId, nl).enqueue(new Callback<ResponseBody>() {
+        String encodedNl = encodePath(nl);
+        giaoDienApi.xoaDinhMuc(auth, monId, encodedNl).enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
@@ -284,8 +357,9 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
                     body.put("so_luong", soGam);
                     body.put("don_vi", dv);
 
-                    Log.d(TAG, "PUT /api/admin/norms/" + monId + "/" + nl + " body=" + body);
-                    giaoDienApi.capNhatDinhMuc(auth, monId, nl, body).enqueue(new Callback<ResponseBody>() {
+                    String encodedNl = encodePath(nl);
+                    Log.d(TAG, "PUT /api/admin/norms/" + monId + "/" + encodedNl + " body=" + body);
+                    giaoDienApi.capNhatDinhMuc(auth, monId, encodedNl, body).enqueue(new Callback<ResponseBody>() {
                         @Override
                         public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
                             if (response.isSuccessful()) {
@@ -306,6 +380,14 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
+    }
+
+    private String encodePath(String value) {
+        try {
+            return URLEncoder.encode(value, "UTF-8").replace("+", "%20");
+        } catch (Exception e) {
+            return Uri.encode(value);
+        }
     }
 
     private JsonArray tachMang(JsonElement root) {

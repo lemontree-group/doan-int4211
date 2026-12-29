@@ -111,7 +111,7 @@ public interface GiaoDienApi {
     Call<ResponseBody> capNhatDinhMuc(
             @Header("Authorization") String token,
             @Path("monAnId") String monAnId,
-            @Path("nguyenLieu") String nguyenLieu,
+            @Path(value = "nguyenLieu", encoded = true) String nguyenLieu,
             @Body Map<String, Object> duLieu
     );
 
@@ -119,7 +119,7 @@ public interface GiaoDienApi {
     Call<ResponseBody> xoaDinhMuc(
             @Header("Authorization") String token,
             @Path("monAnId") String monAnId,
-            @Path("nguyenLieu") String nguyenLieu
+            @Path(value = "nguyenLieu", encoded = true) String nguyenLieu
     );
 
     // --- 3.5. Quan ly ca an ---
