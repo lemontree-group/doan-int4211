@@ -28,6 +28,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,10 +50,15 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
     private TextView tvTrong;
     private Button btnQuayLai;
     private Button btnThemTaiKhoan;
+    private Button btnSortNhaMay;
 
+    private final List<TaiKhoanItem> danhSachGoc = new ArrayList<>();
     private final List<TaiKhoanItem> danhSach = new ArrayList<>();
     private final List<FactoryOption> danhSachNhaMay = new ArrayList<>();
     private TaiKhoanListAdapter adapter;
+
+    private int cheDoSapXepNhaMay = 0; // 0: mặc định, 1: NM tăng dần, 2: NM giảm dần
+    private Integer locNhaMayId = null;  // null: tất cả nhà máy
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,6 +70,7 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
         tvTrong = findViewById(R.id.tvTrongTaiKhoan);
         btnQuayLai = findViewById(R.id.btnQuayLaiTaiKhoan);
         btnThemTaiKhoan = findViewById(R.id.btnThemTaiKhoan);
+        btnSortNhaMay = findViewById(R.id.btnSortNhaMayTaiKhoan);
 
         giaoDienApi = CauHinhApiClient.getClient(this).create(GiaoDienApi.class);
 
@@ -84,6 +91,10 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
         }
         if (btnThemTaiKhoan != null) {
             btnThemTaiKhoan.setOnClickListener(v -> showTaoTaiKhoanDialog());
+        }
+        if (btnSortNhaMay != null) {
+            capNhatNhanSortNhaMay();
+            btnSortNhaMay.setOnClickListener(v -> showSortLocNhaMayDialog());
         }
 
         taiDanhSachNhaMay();
@@ -154,10 +165,9 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
             public void onResponse(@NonNull Call<JsonElement> call, @NonNull Response<JsonElement> response) {
                 if (progressBar != null) progressBar.setVisibility(View.GONE);
                 if (response.isSuccessful() && response.body() != null) {
-                    danhSach.clear();
-                    danhSach.addAll(parseDanhSach(response.body()));
-                    if (adapter != null) adapter.notifyDataSetChanged();
-                    capNhatTrong();
+                    danhSachGoc.clear();
+                    danhSachGoc.addAll(parseDanhSach(response.body()));
+                    apDungLocVaSapXep();
                 } else {
                     Log.e(TAG, "GET /api/admin/accounts " + response.code() + ": " + docErrorBody(response));
                     Toast.makeText(QuanLyTaiKhoanActivity.this, "Lỗi tải tài khoản: " + response.code(), Toast.LENGTH_SHORT).show();
@@ -173,6 +183,98 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
                 capNhatTrong();
             }
         });
+    }
+
+    private void showSortLocNhaMayDialog() {
+        List<String> labels = new ArrayList<>();
+        labels.add("Mặc định (theo API)");
+        labels.add("Sắp xếp NM tăng dần (1 → 3, NULL cuối)");
+        labels.add("Sắp xếp NM giảm dần (3 → 1, NULL cuối)");
+        labels.add("Lọc: Tất cả nhà máy");
+        for (FactoryOption opt : danhSachNhaMay) {
+            labels.add("Lọc: " + opt.label);
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Sort & Lọc tài khoản theo nhà máy")
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    if (which == 0) {
+                        cheDoSapXepNhaMay = 0;
+                    } else if (which == 1) {
+                        cheDoSapXepNhaMay = 1;
+                    } else if (which == 2) {
+                        cheDoSapXepNhaMay = 2;
+                    } else if (which == 3) {
+                        locNhaMayId = null;
+                    } else {
+                        int idx = which - 4;
+                        if (idx >= 0 && idx < danhSachNhaMay.size()) {
+                            locNhaMayId = danhSachNhaMay.get(idx).id;
+                        }
+                    }
+                    capNhatNhanSortNhaMay();
+                    apDungLocVaSapXep();
+                })
+                .show();
+    }
+
+    private void capNhatNhanSortNhaMay() {
+        if (btnSortNhaMay == null) return;
+        String prefix = locNhaMayId == null ? "NM: Tất cả" : ("NM #" + locNhaMayId);
+        if (cheDoSapXepNhaMay == 1) {
+            btnSortNhaMay.setText(prefix + " ↑");
+        } else if (cheDoSapXepNhaMay == 2) {
+            btnSortNhaMay.setText(prefix + " ↓");
+        } else {
+            btnSortNhaMay.setText(prefix);
+        }
+    }
+
+    private void apDungLocVaSapXep() {
+        danhSach.clear();
+        for (TaiKhoanItem item : danhSachGoc) {
+            if (locNhaMayId != null) {
+                Integer itemNm = parseNhaMayId(item.nhaMayId);
+                if (itemNm == null || !itemNm.equals(locNhaMayId)) {
+                    continue;
+                }
+            }
+            danhSach.add(item);
+        }
+
+        if (cheDoSapXepNhaMay == 1) {
+            Collections.sort(danhSach, (a, b) -> {
+                Integer nmA = parseNhaMayId(a.nhaMayId);
+                Integer nmB = parseNhaMayId(b.nhaMayId);
+                if (nmA == null && nmB == null) return 0;
+                if (nmA == null) return 1;
+                if (nmB == null) return -1;
+                return Integer.compare(nmA, nmB);
+            });
+        } else if (cheDoSapXepNhaMay == 2) {
+            Collections.sort(danhSach, (a, b) -> {
+                Integer nmA = parseNhaMayId(a.nhaMayId);
+                Integer nmB = parseNhaMayId(b.nhaMayId);
+                if (nmA == null && nmB == null) return 0;
+                if (nmA == null) return 1;
+                if (nmB == null) return -1;
+                return Integer.compare(nmB, nmA);
+            });
+        }
+
+        if (adapter != null) adapter.notifyDataSetChanged();
+        capNhatTrong();
+    }
+
+    private Integer parseNhaMayId(String raw) {
+        if (TextUtils.isEmpty(raw)) return null;
+        String s = raw.trim();
+        if ("null".equalsIgnoreCase(s)) return null;
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private JsonArray layMangJson(JsonElement root, String... keys) {
@@ -730,55 +832,33 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
-            TaiKhoanItem item = danhSach.get(position);
-            TextView tvHoTen, tvVaiTro, tvTrangThai;
             LinearLayout row;
-
-            if (convertView == null) {
-                int pad = (int) (14 * parent.getResources().getDisplayMetrics().density);
-                row = new LinearLayout(parent.getContext());
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(pad, pad, pad, pad);
-
-                LinearLayout info = new LinearLayout(parent.getContext());
-                info.setOrientation(LinearLayout.VERTICAL);
-                info.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-                tvHoTen = new TextView(parent.getContext());
-                tvHoTen.setTextSize(15.5f);
-                tvHoTen.setTypeface(null, Typeface.BOLD);
-                tvHoTen.setTextColor(Color.parseColor("#111827"));
-
-                tvVaiTro = new TextView(parent.getContext());
-                tvVaiTro.setTextSize(13f);
-                tvVaiTro.setTextColor(Color.parseColor("#4B5563"));
-
-                info.addView(tvHoTen);
-                info.addView(tvVaiTro);
-
-                tvTrangThai = new TextView(parent.getContext());
-                tvTrangThai.setTextSize(12.5f);
-                tvTrangThai.setTypeface(null, Typeface.BOLD);
-
-                row.addView(info);
-                row.addView(tvTrangThai);
-
-                row.setTag(new TextView[]{tvHoTen, tvVaiTro, tvTrangThai});
-            } else {
+            if (convertView instanceof LinearLayout) {
                 row = (LinearLayout) convertView;
-                TextView[] holder = (TextView[]) row.getTag();
-                tvHoTen = holder[0];
-                tvVaiTro = holder[1];
-                tvTrangThai = holder[2];
+            } else {
+                row = new LinearLayout(QuanLyTaiKhoanActivity.this);
+                row.setOrientation(LinearLayout.VERTICAL);
+                int pad = (int) (12 * getResources().getDisplayMetrics().density);
+                row.setPadding(pad, pad, pad, pad);
             }
+            row.removeAllViews();
 
-            tvHoTen.setText(item.hoTen);
-            tvVaiTro.setText(dinhDangVaiTro(item.vaiTro));
-            tvTrangThai.setText(item.trangThai ? "Hoạt động" : "Ngừng");
-            tvTrangThai.setTextColor(item.trangThai
-                    ? Color.parseColor("#15803D")
-                    : Color.parseColor("#B91C1C"));
+            TaiKhoanItem item = danhSach.get(position);
+            TextView tvTitle = new TextView(QuanLyTaiKhoanActivity.this);
+            tvTitle.setText(item.hoTen + " (" + item.tenDangNhap + ")");
+            tvTitle.setTypeface(null, Typeface.BOLD);
+            tvTitle.setTextSize(15f);
+            tvTitle.setTextColor(Color.parseColor("#111827"));
+
+            String nmText = TextUtils.isEmpty(item.nhaMayId) ? "Không gắn NM" : ("NM #" + item.nhaMayId);
+            String statusText = item.trangThai ? "Hoạt động" : "Ngừng hoạt động";
+            TextView tvSub = new TextView(QuanLyTaiKhoanActivity.this);
+            tvSub.setText(dinhDangVaiTro(item.vaiTro) + " • " + nmText + " • " + statusText);
+            tvSub.setTextSize(13f);
+            tvSub.setTextColor(item.trangThai ? Color.parseColor("#4B5563") : Color.parseColor("#B91C1C"));
+
+            row.addView(tvTitle);
+            row.addView(tvSub);
             return row;
         }
     }

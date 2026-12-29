@@ -21,7 +21,18 @@
             android:id="@+id/btnQuayLaiTaiKhoan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:paddingHorizontal="8dp"
             android:text="Quay lại" />
+
+        <Button
+            android:id="@+id/btnSortNhaMayTaiKhoan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="8dp"
+            android:text="NM: Tất cả" />
 
         <View
             android:layout_width="0dp"
@@ -32,7 +43,9 @@
             android:id="@+id/btnThemTaiKhoan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ Tạo tài khoản" />
+            android:minWidth="0dp"
+            android:paddingHorizontal="8dp"
+            android:text="+ Tạo" />
     </LinearLayout>
 
     <ListView
