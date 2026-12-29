@@ -45,7 +45,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="6dp"
-        android:text="Chạm vào món: đổi trạng thái • Nhấn giữ: xóa món"
+        android:text="Chạm vào món: xem chi tiết &amp; cập nhật • Nhấn giữ: xóa món"
         android:textColor="#616161"
         android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="parent"

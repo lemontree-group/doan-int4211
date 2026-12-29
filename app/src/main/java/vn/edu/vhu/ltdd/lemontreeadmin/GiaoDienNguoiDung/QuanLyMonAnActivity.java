@@ -10,11 +10,13 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -43,6 +45,7 @@ import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class QuanLyMonAnActivity extends AppCompatActivity {
     private static final String TAG_403 = "MENU_403";
+    private static final String[] LOAI_MON_OPTIONS = {"THUONG", "CHAY"};
 
     private GiaoDienApi giaoDienApi;
     private RecyclerView rvMonAn;
@@ -68,6 +71,9 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         rvMonAn.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new MonAnAdapter(danhSachMonAn);
+        adapter.setOnItemClickListener((monAn, position) ->
+                hienHopThoaiChiTietMonAn(monAn, position)
+        );
         adapter.setOnDoiTrangThaiListener((monAn, trangThaiMoi) ->
                 doiTrangThaiSuatAn(monAn, trangThaiMoi)
         );
@@ -87,6 +93,229 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         taiDanhSachMonAnTuApi();
     }
 
+    private String chuanHoaLoaiMon(String loaiRaw) {
+        return "CHAY".equalsIgnoreCase(loaiRaw) ? "CHAY" : "THUONG";
+    }
+
+    private void hienHopThoaiChonLoaiMon(String[] loaiDaChon, EditText targetField) {
+        int checkedIndex = "CHAY".equalsIgnoreCase(loaiDaChon[0]) ? 1 : 0;
+
+        new AlertDialog.Builder(this)
+                .setTitle("Chọn loại món")
+                .setSingleChoiceItems(LOAI_MON_OPTIONS, checkedIndex, (dialog, which) -> {
+                    String chosen = LOAI_MON_OPTIONS[which];
+                    loaiDaChon[0] = chosen;
+                    targetField.setText(chosen);
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void hienHopThoaiChiTietMonAn(MonAn monAn, int position) {
+        if (monAn == null) return;
+
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        int gap = (int) (8 * getResources().getDisplayMetrics().density);
+
+        ScrollView scrollView = new ScrollView(this);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(pad, pad, pad, pad);
+        scrollView.addView(layout);
+
+        TextView tvMa = new TextView(this);
+        tvMa.setText("Mã món: #" + monAn.maMon);
+        layout.addView(tvMa);
+
+        EditText edtTenMon = new EditText(this);
+        edtTenMon.setHint("Tên món ăn");
+        edtTenMon.setText(monAn.tenMon != null ? monAn.tenMon : "");
+        layout.addView(edtTenMon);
+
+        String loaiBanDau = chuanHoaLoaiMon(monAn.loai);
+        final String[] loaiDaChon = new String[]{loaiBanDau};
+
+        EditText edtLoai = new EditText(this);
+        edtLoai.setHint("Loại món (THUONG / CHAY)");
+        edtLoai.setText(loaiBanDau);
+        edtLoai.setFocusable(false);
+        edtLoai.setClickable(true);
+        edtLoai.setOnClickListener(v -> hienHopThoaiChonLoaiMon(loaiDaChon, edtLoai));
+        layout.addView(edtLoai);
+
+        EditText edtCalo = new EditText(this);
+        edtCalo.setHint("Calo");
+        edtCalo.setInputType(InputType.TYPE_CLASS_NUMBER);
+        edtCalo.setText(monAn.calo > 0 ? String.valueOf(monAn.calo) : "");
+        layout.addView(edtCalo);
+
+        EditText edtMoTa = new EditText(this);
+        edtMoTa.setHint("Mô tả món ăn");
+        edtMoTa.setText(monAn.moTa != null ? monAn.moTa : "");
+        layout.addView(edtMoTa);
+
+        EditText edtDiUng = new EditText(this);
+        edtDiUng.setHint("Cảnh báo dị ứng");
+        edtDiUng.setText(monAn.canhBaoDiUng != null ? monAn.canhBaoDiUng : "");
+        layout.addView(edtDiUng);
+
+        SwitchCompat swPhucVu = new SwitchCompat(this);
+        swPhucVu.setText("Đang phục vụ");
+        swPhucVu.setChecked(true);
+        swPhucVu.setPadding(0, gap, 0, gap);
+        layout.addView(swPhucVu);
+
+        Button btnCapNhat = new Button(this);
+        btnCapNhat.setText("Cập nhật thông tin");
+        btnCapNhat.setAllCaps(false);
+        layout.addView(btnCapNhat);
+
+        Button btnXoa = new Button(this);
+        btnXoa.setText("Xóa món ăn");
+        btnXoa.setAllCaps(false);
+        LinearLayout.LayoutParams lpXoa = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        lpXoa.topMargin = gap;
+        btnXoa.setLayoutParams(lpXoa);
+        layout.addView(btnXoa);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Chi tiết món ăn")
+                .setView(scrollView)
+                .setPositiveButton("Đóng", null)
+                .create();
+
+        btnCapNhat.setOnClickListener(v -> {
+            String tenMoi = edtTenMon.getText().toString().trim();
+            String loaiMoi = chuanHoaLoaiMon(loaiDaChon[0]);
+            String caloStr = edtCalo.getText().toString().trim();
+            String moTaMoi = edtMoTa.getText().toString().trim();
+            String diUngMoi = edtDiUng.getText().toString().trim();
+            boolean dangPhucVuMoi = swPhucVu.isChecked();
+
+            if (tenMoi.isEmpty()) {
+                Toast.makeText(this, "Vui lòng nhập tên món ăn", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            int caloMoi = 0;
+            if (!caloStr.isEmpty()) {
+                try {
+                    caloMoi = Integer.parseInt(caloStr);
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, "Calo không hợp lệ", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+
+            capNhatThongTinMonAn(
+                    monAn,
+                    position,
+                    tenMoi,
+                    loaiMoi,
+                    caloMoi,
+                    moTaMoi,
+                    diUngMoi.isEmpty() ? null : diUngMoi,
+                    dangPhucVuMoi,
+                    dialog
+            );
+        });
+
+        btnXoa.setOnClickListener(v -> {
+            dialog.dismiss();
+            xacNhanXoaMonAn(monAn, position);
+        });
+
+        dialog.show();
+    }
+
+    private void capNhatThongTinMonAn(
+            MonAn monAn,
+            int position,
+            String tenMoi,
+            String loaiMoi,
+            int caloMoi,
+            String moTaMoi,
+            String diUngMoi,
+            boolean dangPhucVuMoi,
+            AlertDialog parentDialog
+    ) {
+        String token = getSharedPreferences("lemontree_prefs", MODE_PRIVATE).getString("token", "").trim();
+        if (TextUtils.isEmpty(token)) {
+            Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if ("test_token_local".equals(token)) {
+            monAn.tenMon = tenMoi;
+            monAn.loai = loaiMoi;
+            monAn.nguyenLieu = loaiMoi;
+            monAn.calo = caloMoi;
+            monAn.moTa = moTaMoi;
+            monAn.canhBaoDiUng = diUngMoi;
+            adapter.capNhatDanhSach(danhSachMonAn);
+            parentDialog.dismiss();
+            Toast.makeText(this, "Đã cập nhật món ăn (chế độ test)", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String authHeader = token.startsWith("Bearer ") ? token : "Bearer " + token;
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("ten", tenMoi);
+        body.put("ten_mon", tenMoi);
+        body.put("mo_ta", moTaMoi);
+        body.put("loai", loaiMoi);
+        body.put("calo", caloMoi);
+        if (diUngMoi != null) {
+            body.put("canh_bao_di_ung", diUngMoi);
+        }
+        body.put("dang_phuc_vu", dangPhucVuMoi);
+
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+        giaoDienApi.capNhatMonAn(authHeader, String.valueOf(monAn.maMon), body)
+                .enqueue(new Callback<ResponseBody>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                        if (progressBar != null) progressBar.setVisibility(View.GONE);
+                        if (response.isSuccessful()) {
+                            monAn.tenMon = tenMoi;
+                            monAn.loai = loaiMoi;
+                            monAn.nguyenLieu = loaiMoi;
+                            monAn.calo = caloMoi;
+                            monAn.moTa = moTaMoi;
+                            monAn.canhBaoDiUng = diUngMoi;
+                            if (position >= 0 && position < danhSachMonAn.size()) {
+                                adapter.notifyItemChanged(position);
+                            } else {
+                                adapter.capNhatDanhSach(danhSachMonAn);
+                            }
+                            parentDialog.dismiss();
+                            Toast.makeText(QuanLyMonAnActivity.this, "Đã cập nhật món ăn!", Toast.LENGTH_SHORT).show();
+                            taiDanhSachMonAnTuApi();
+                        } else {
+                            Log.e(TAG_403, "PUT /api/admin/dishes/" + monAn.maMon + " " + response.code()
+                                    + ": " + docErrorBody(response));
+                            Toast.makeText(
+                                    QuanLyMonAnActivity.this,
+                                    "Lỗi cập nhật món ăn: " + response.code(),
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                        if (progressBar != null) progressBar.setVisibility(View.GONE);
+                        Log.e(TAG_403, "PUT /api/admin/dishes/" + monAn.maMon + " failure: " + t.getMessage(), t);
+                        Toast.makeText(QuanLyMonAnActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
     private void hienHopThoaiThemSuatAn() {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -97,8 +326,13 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         edtTenMon.setHint("Tên món ăn (VD: Cơm Sườn Nướng)");
         layout.addView(edtTenMon);
 
+        final String[] loaiDaChon = new String[]{"THUONG"};
         EditText edtLoai = new EditText(this);
-        edtLoai.setHint("Loại món: THUONG hoặc CHAY");
+        edtLoai.setHint("Chọn loại món (THUONG / CHAY)");
+        edtLoai.setText(loaiDaChon[0]);
+        edtLoai.setFocusable(false);
+        edtLoai.setClickable(true);
+        edtLoai.setOnClickListener(v -> hienHopThoaiChonLoaiMon(loaiDaChon, edtLoai));
         layout.addView(edtLoai);
 
         EditText edtCalo = new EditText(this);
@@ -119,8 +353,7 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
                 .setView(layout)
                 .setPositiveButton("Lưu", (dialog, which) -> {
                     String tenMon = edtTenMon.getText().toString().trim();
-                    String loaiRaw = edtLoai.getText().toString().trim().toUpperCase();
-                    String loai = ("CHAY".equals(loaiRaw) || "THUONG".equals(loaiRaw)) ? loaiRaw : "THUONG";
+                    String loai = chuanHoaLoaiMon(loaiDaChon[0]);
                     String caloStr = edtCalo.getText().toString().trim();
                     String moTa = edtMoTa.getText().toString().trim();
                     String diUng = edtDiUng.getText().toString().trim();
@@ -381,7 +614,7 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
         body.put("ten", tenHienTai);
         body.put("ten_mon", tenHienTai);
         body.put("mo_ta", monAn.moTa != null ? monAn.moTa : "");
-        body.put("loai", (monAn.loai != null && !monAn.loai.trim().isEmpty()) ? monAn.loai.trim() : "THUONG");
+        body.put("loai", chuanHoaLoaiMon(monAn.loai));
         body.put("calo", monAn.calo);
         if (monAn.canhBaoDiUng != null && !monAn.canhBaoDiUng.trim().isEmpty()) {
             body.put("canh_bao_di_ung", monAn.canhBaoDiUng.trim());
@@ -421,13 +654,10 @@ public class QuanLyMonAnActivity extends AppCompatActivity {
 
     private void xacNhanXoaMonAn(MonAn monAn, int position) {
         if (monAn == null) return;
-        String tenHienThi = (monAn.tenMon != null && !monAn.tenMon.trim().isEmpty())
-                ? monAn.tenMon.trim()
-                : ("Món #" + monAn.maMon);
 
         new AlertDialog.Builder(this)
                 .setTitle("Xóa món ăn")
-                .setMessage("Bạn có chắc muốn xóa \"" + tenHienThi + "\" không?")
+                .setMessage("bạn đã chắc chắn muốn  xóa món này chưa")
                 .setPositiveButton("Xóa", (dialog, which) -> thucHienXoaMonAn(monAn, position))
                 .setNegativeButton("Hủy", null)
                 .show();

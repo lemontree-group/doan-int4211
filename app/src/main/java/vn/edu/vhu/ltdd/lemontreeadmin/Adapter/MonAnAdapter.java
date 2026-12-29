@@ -16,6 +16,10 @@ import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHolder> {
 
+    public interface OnItemClickListener {
+        void onItemClick(MonAn monAn, int position);
+    }
+
     public interface OnDoiTrangThaiListener {
         void onDoiTrangThai(MonAn monAn, boolean trangThaiMoi);
     }
@@ -25,6 +29,7 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
     }
 
     private final List<MonAn> danhSach = new ArrayList<>();
+    private OnItemClickListener itemClickListener;
     private OnDoiTrangThaiListener listener;
     private OnXoaMonListener xoaListener;
 
@@ -42,6 +47,10 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
             }
         }
         notifyDataSetChanged();
+    }
+
+    public void setOnItemClickListener(OnItemClickListener itemClickListener) {
+        this.itemClickListener = itemClickListener;
     }
 
     public void setOnDoiTrangThaiListener(OnDoiTrangThaiListener listener) {
@@ -95,15 +104,18 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
         holder.tvDiUngMon.setText("Cảnh báo dị ứng: " + diUngText);
 
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                int pos = holder.getBindingAdapterPosition();
-                if (pos == RecyclerView.NO_POSITION || pos >= danhSach.size()) {
-                    return;
-                }
-                MonAn item = danhSach.get(pos);
-                if (item != null) {
-                    listener.onDoiTrangThai(item, true);
-                }
+            int pos = holder.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION || pos >= danhSach.size()) {
+                return;
+            }
+            MonAn item = danhSach.get(pos);
+            if (item == null) {
+                return;
+            }
+            if (itemClickListener != null) {
+                itemClickListener.onItemClick(item, pos);
+            } else if (listener != null) {
+                listener.onDoiTrangThai(item, true);
             }
         });
 
