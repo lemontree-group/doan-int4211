@@ -19,6 +19,7 @@ import retrofit2.http.Query;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiDangNhap;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.PhanHoiSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauDangNhap;
+import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTaoSuatAn;
 import vn.edu.vhu.ltdd.lemontreeadmin.MoHinhDuLieu.YeuCauTrangThaiSuatAn;
 
 public interface GiaoDienApi {
@@ -68,6 +69,9 @@ public interface GiaoDienApi {
     @PATCH("/api/admin/accounts/{id}/password")
     Call<ResponseBody> datLaiMatKhauTaiKhoan(@Header("Authorization") String token, @Path("id") String id, @Body Map<String, Object> duLieu);
 
+    @DELETE("/api/admin/accounts/{id}")
+    Call<ResponseBody> xoaTaiKhoan(@Header("Authorization") String token, @Path("id") String id);
+
     // --- 3.3. Quan ly mon an ---
     @GET("/api/admin/dishes")
     Call<JsonElement> layDanhSachMenus(@Header("Authorization") String token);
@@ -76,7 +80,13 @@ public interface GiaoDienApi {
     Call<ResponseBody> layChiTietMonAn(@Header("Authorization") String token, @Path("id") String id);
 
     @POST("/api/admin/dishes")
+    Call<PhanHoiSuatAn> taoSuatAn(@Header("Authorization") String token, @Body YeuCauTaoSuatAn body);
+
+    @POST("/api/admin/dishes")
     Call<PhanHoiSuatAn> taoSuatAnJson(@Header("Authorization") String token, @Body JsonObject body);
+
+    @PUT("/api/admin/dishes/{id}")
+    Call<PhanHoiSuatAn> capNhatSuatAn(@Header("Authorization") String token, @Path("id") String id, @Body YeuCauTaoSuatAn body);
 
     @PUT("/api/admin/dishes/{id}")
     Call<PhanHoiSuatAn> capNhatTrangThaiSuatAn(@Header("Authorization") String token, @Path("id") String id, @Body YeuCauTrangThaiSuatAn body);

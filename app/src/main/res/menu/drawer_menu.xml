@@ -4,52 +4,52 @@
         <item
             android:id="@+id/nav_nha_may"
             android:icon="@android:drawable/ic_menu_myplaces"
-            android:title="Quản lý nhà máy (3.1)" />
+            android:title="Quản lý nhà máy" />
 
         <item
             android:id="@+id/nav_tai_khoan"
             android:icon="@android:drawable/ic_menu_manage"
-            android:title="Tài khoản căn tin (3.2)" />
+            android:title="Tài khoản căn tin" />
 
         <item
             android:id="@+id/nav_mon_an"
             android:icon="@android:drawable/ic_menu_agenda"
-            android:title="Quản lý món ăn (3.3)" />
+            android:title="Quản lý món ăn" />
 
         <item
             android:id="@+id/nav_dinh_muc"
             android:icon="@android:drawable/ic_menu_sort_by_size"
-            android:title="Định mức nguyên liệu (3.4)" />
+            android:title="Định mức nguyên liệu" />
 
         <item
             android:id="@+id/nav_ca_an"
             android:icon="@android:drawable/ic_menu_recent_history"
-            android:title="Quản lý ca ăn (3.5)" />
+            android:title="Quản lý ca ăn" />
 
         <item
             android:id="@+id/nav_thuc_don"
             android:icon="@android:drawable/ic_menu_agenda"
-            android:title="Thực đơn (3.6)" />
+            android:title="Thực đơn" />
 
         <item
             android:id="@+id/nav_tra_cuu_suat_an"
             android:icon="@android:drawable/ic_menu_search"
-            android:title="Tra cứu &amp; xác nhận suất (3.7)" />
+            android:title="Tra cứu &amp; xác nhận suất" />
 
         <item
             android:id="@+id/nav_bao_cao_thong_ke"
             android:icon="@android:drawable/ic_menu_info_details"
-            android:title="Báo cáo &amp; thống kê (3.8)" />
+            android:title="Báo cáo &amp; thống kê" />
 
         <item
             android:id="@+id/nav_danh_gia"
             android:icon="@android:drawable/ic_menu_compass"
-            android:title="Quản lý đánh giá (3.9)" />
+            android:title="Quản lý đánh giá" />
 
         <item
             android:id="@+id/nav_phan_anh"
             android:icon="@android:drawable/ic_menu_edit"
-            android:title="Quản lý phản ánh (3.10)" />
+            android:title="Quản lý phản ánh" />
     </group>
 
     <item android:title="Tiện ích &amp; Tài khoản">
