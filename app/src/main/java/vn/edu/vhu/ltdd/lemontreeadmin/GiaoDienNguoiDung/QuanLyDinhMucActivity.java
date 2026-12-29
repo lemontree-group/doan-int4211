@@ -10,6 +10,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -50,6 +51,11 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
         lvDinhMuc = findViewById(R.id.lvDinhMuc);
         Button btnQuayLai = findViewById(R.id.btnQuayLaiDinhMuc);
         Button btnThem = findViewById(R.id.btnThemDinhMuc);
+        TextView tvTrong = findViewById(R.id.tvTrongDinhMuc);
+
+        if (tvTrong != null) {
+            lvDinhMuc.setEmptyView(tvTrong);
+        }
 
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, hienThiDinhMuc);
         lvDinhMuc.setAdapter(adapter);
@@ -82,7 +88,7 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<JsonElement> call, @NonNull Response<JsonElement> response) {
                 if (!response.isSuccessful() || response.body() == null) {
-                    Log.e(TAG, "GET /api/admin/norms " + response.code());
+                    Log.e(TAG, "GET /api/admin/norms " + response.code() + " " + docErrorBody(response));
                     Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi tải định mức: " + response.code(), Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -93,17 +99,17 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
                     if (!el.isJsonObject()) continue;
                     JsonObject obj = el.getAsJsonObject();
                     danhSachDinhMuc.add(obj);
-                    String monAnId = layChuoi(obj, "mon_an_id", "dish_id", "");
                     String nguyenLieu = layChuoi(obj, "nguyen_lieu", "ingredient", "");
-                    String soLuong = layChuoi(obj, "so_luong", "quantity", "0");
-                    String donVi = layChuoi(obj, "don_vi", "unit", "");
-                    hienThiDinhMuc.add("Món #" + monAnId + " • " + nguyenLieu + ": " + soLuong + " " + donVi);
+                    String soGam = layChuoi(obj, "so_gam_moi_suat", "so_luong", "0");
+                    String donVi = layChuoi(obj, "don_vi", "unit", "g");
+                    hienThiDinhMuc.add(nguyenLieu + ": " + soGam + " " + donVi);
                 }
                 adapter.notifyDataSetChanged();
             }
 
             @Override
             public void onFailure(@NonNull Call<JsonElement> call, @NonNull Throwable t) {
+                Log.e(TAG, "GET /api/admin/norms failure", t);
                 Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
             }
         });
@@ -115,55 +121,69 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad, pad, pad);
 
-        EditText edtMonId = new EditText(this);
-        edtMonId.setHint("Mã món ăn (mon_an_id)");
-        edtMonId.setInputType(InputType.TYPE_CLASS_NUMBER);
-        box.addView(edtMonId);
-
         EditText edtNguyenLieu = new EditText(this);
-        edtNguyenLieu.setHint("Tên nguyên liệu (VD: Thit_Bo)");
+        edtNguyenLieu.setHint("Tên nguyên liệu (VD: Thịt ba rọi)");
         box.addView(edtNguyenLieu);
 
-        EditText edtSoLuong = new EditText(this);
-        edtSoLuong.setHint("Số lượng (VD: 0.25)");
-        edtSoLuong.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        box.addView(edtSoLuong);
+        EditText edtSoGam = new EditText(this);
+        edtSoGam.setHint("Số gam mỗi suất (VD: 150)");
+        edtSoGam.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        box.addView(edtSoGam);
 
         EditText edtDonVi = new EditText(this);
-        edtDonVi.setHint("Đơn vị (VD: kg, g, ml)");
+        edtDonVi.setHint("Đơn vị (mặc định: g)");
+        edtDonVi.setText("g");
         box.addView(edtDonVi);
 
         new AlertDialog.Builder(this)
                 .setTitle("Thêm định mức nguyên liệu")
                 .setView(box)
                 .setPositiveButton("Lưu", (d, w) -> {
-                    String monId = edtMonId.getText().toString().trim();
-                    String nl = edtNguyenLieu.getText().toString().trim();
-                    String sl = edtSoLuong.getText().toString().trim();
-                    String dv = edtDonVi.getText().toString().trim();
-                    if (monId.isEmpty() || nl.isEmpty() || sl.isEmpty()) {
-                        Toast.makeText(this, "Nhập đủ mã món, nguyên liệu và số lượng", Toast.LENGTH_SHORT).show();
+                    String auth = layAuthHeader();
+                    if (TextUtils.isEmpty(auth)) {
+                        Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    String nl = edtNguyenLieu.getText().toString().trim();
+                    String gamStr = edtSoGam.getText().toString().trim();
+                    String dv = edtDonVi.getText().toString().trim();
+                    if (TextUtils.isEmpty(dv)) dv = "g";
+
+                    if (nl.isEmpty() || gamStr.isEmpty()) {
+                        Toast.makeText(this, "Nhập đủ nguyên liệu và số gam", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    double soGam;
+                    try {
+                        soGam = Double.parseDouble(gamStr.replace(",", "."));
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(this, "Số gam không hợp lệ", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
                     Map<String, Object> body = new HashMap<>();
-                    body.put("mon_an_id", Integer.parseInt(monId));
                     body.put("nguyen_lieu", nl);
-                    body.put("so_luong", Double.parseDouble(sl));
+                    body.put("so_gam_moi_suat", soGam);
+                    body.put("so_luong", soGam);
                     body.put("don_vi", dv);
 
-                    giaoDienApi.taoDinhMuc(layAuthHeader(), body).enqueue(new Callback<ResponseBody>() {
+                    Log.d(TAG, "POST /api/admin/norms body=" + body);
+                    giaoDienApi.taoDinhMuc(auth, body).enqueue(new Callback<ResponseBody>() {
                         @Override
                         public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
-                            Toast.makeText(
-                                    QuanLyDinhMucActivity.this,
-                                    response.isSuccessful() ? "Đã thêm định mức" : "Lỗi: " + response.code(),
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                            if (response.isSuccessful()) taiDanhSachDinhMuc();
+                            if (response.isSuccessful()) {
+                                Toast.makeText(QuanLyDinhMucActivity.this, "Đã thêm định mức", Toast.LENGTH_SHORT).show();
+                                taiDanhSachDinhMuc();
+                            } else {
+                                Log.e(TAG, "POST /api/admin/norms " + response.code() + " " + docErrorBody(response));
+                                Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi: " + response.code(), Toast.LENGTH_SHORT).show();
+                            }
                         }
 
                         @Override
                         public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                            Log.e(TAG, "POST /api/admin/norms failure", t);
                             Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
                         }
                     });
@@ -175,71 +195,111 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
     private void hienMenuDinhMuc(JsonObject item) {
         String monId = layChuoi(item, "mon_an_id", "dish_id", "");
         String nl = layChuoi(item, "nguyen_lieu", "ingredient", "");
-        String slCu = layChuoi(item, "so_luong", "quantity", "");
-        String dvCu = layChuoi(item, "don_vi", "unit", "");
+        String gamCu = layChuoi(item, "so_gam_moi_suat", "so_luong", "");
+        String dvCu = layChuoi(item, "don_vi", "unit", "g");
 
         new AlertDialog.Builder(this)
-                .setTitle("Món #" + monId + " - " + nl)
+                .setTitle(nl)
                 .setItems(new String[]{"Cập nhật định mức", "Xóa định mức"}, (d, which) -> {
                     if (which == 0) {
-                        hienHopThoaiSuaDinhMuc(monId, nl, slCu, dvCu);
+                        hienHopThoaiSuaDinhMuc(monId, nl, gamCu, dvCu);
                     } else {
-                        giaoDienApi.xoaDinhMuc(layAuthHeader(), monId, nl).enqueue(new Callback<ResponseBody>() {
-                            @Override
-                            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
-                                Toast.makeText(
-                                        QuanLyDinhMucActivity.this,
-                                        response.isSuccessful() ? "Đã xóa định mức" : "Lỗi xóa: " + response.code(),
-                                        Toast.LENGTH_SHORT
-                                ).show();
-                                if (response.isSuccessful()) taiDanhSachDinhMuc();
-                            }
-
-                            @Override
-                            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
-                                Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
-                            }
-                        });
+                        new AlertDialog.Builder(this)
+                                .setTitle("Xác nhận xóa")
+                                .setMessage("Xóa định mức " + nl + "?")
+                                .setPositiveButton("Xóa", (d2, w2) -> xoaDinhMuc(monId, nl))
+                                .setNegativeButton("Hủy", null)
+                                .show();
                     }
                 })
                 .show();
     }
 
-    private void hienHopThoaiSuaDinhMuc(String monId, String nl, String slCu, String dvCu) {
+    private void xoaDinhMuc(String monId, String nl) {
+        String auth = layAuthHeader();
+        if (TextUtils.isEmpty(auth)) {
+            Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        giaoDienApi.xoaDinhMuc(auth, monId, nl).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(QuanLyDinhMucActivity.this, "Đã xóa định mức", Toast.LENGTH_SHORT).show();
+                    taiDanhSachDinhMuc();
+                } else {
+                    Log.e(TAG, "DELETE /api/admin/norms " + response.code() + " " + docErrorBody(response));
+                    Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi xóa: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                Log.e(TAG, "DELETE /api/admin/norms failure", t);
+                Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void hienHopThoaiSuaDinhMuc(String monId, String nl, String gamCu, String dvCu) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad, pad, pad);
 
-        EditText edtSl = new EditText(this);
-        edtSl.setText(slCu);
-        edtSl.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        box.addView(edtSl);
+        EditText edtGam = new EditText(this);
+        edtGam.setHint("Số gam mỗi suất");
+        edtGam.setText(gamCu);
+        edtGam.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        box.addView(edtGam);
 
         EditText edtDv = new EditText(this);
-        edtDv.setText(dvCu);
+        edtDv.setHint("Đơn vị (g)");
+        edtDv.setText(TextUtils.isEmpty(dvCu) ? "g" : dvCu);
         box.addView(edtDv);
 
         new AlertDialog.Builder(this)
-                .setTitle("Cập nhật định mức")
+                .setTitle("Cập nhật định mức: " + nl)
                 .setView(box)
                 .setPositiveButton("Lưu", (d, w) -> {
+                    String auth = layAuthHeader();
+                    if (TextUtils.isEmpty(auth)) {
+                        Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String gamStr = edtGam.getText().toString().trim();
+                    double soGam;
+                    try {
+                        soGam = Double.parseDouble(gamStr.replace(",", "."));
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(this, "Số gam không hợp lệ", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    String dv = edtDv.getText().toString().trim();
+                    if (TextUtils.isEmpty(dv)) dv = "g";
+
                     Map<String, Object> body = new HashMap<>();
-                    body.put("so_luong", Double.parseDouble(edtSl.getText().toString().trim()));
-                    body.put("don_vi", edtDv.getText().toString().trim());
-                    giaoDienApi.capNhatDinhMuc(layAuthHeader(), monId, nl, body).enqueue(new Callback<ResponseBody>() {
+                    body.put("so_gam_moi_suat", soGam);
+                    body.put("so_luong", soGam);
+                    body.put("don_vi", dv);
+
+                    Log.d(TAG, "PUT /api/admin/norms/" + monId + "/" + nl + " body=" + body);
+                    giaoDienApi.capNhatDinhMuc(auth, monId, nl, body).enqueue(new Callback<ResponseBody>() {
                         @Override
                         public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
-                            Toast.makeText(
-                                    QuanLyDinhMucActivity.this,
-                                    response.isSuccessful() ? "Đã cập nhật định mức" : "Lỗi: " + response.code(),
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                            if (response.isSuccessful()) taiDanhSachDinhMuc();
+                            if (response.isSuccessful()) {
+                                Toast.makeText(QuanLyDinhMucActivity.this, "Đã cập nhật định mức", Toast.LENGTH_SHORT).show();
+                                taiDanhSachDinhMuc();
+                            } else {
+                                Log.e(TAG, "PUT /api/admin/norms " + response.code() + " " + docErrorBody(response));
+                                Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi: " + response.code(), Toast.LENGTH_SHORT).show();
+                            }
                         }
 
                         @Override
                         public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                            Log.e(TAG, "PUT /api/admin/norms failure", t);
                             Toast.makeText(QuanLyDinhMucActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
                         }
                     });
@@ -252,7 +312,7 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
         if (root != null && root.isJsonArray()) return root.getAsJsonArray();
         if (root != null && root.isJsonObject()) {
             JsonObject obj = root.getAsJsonObject();
-            for (String k : new String[]{"data", "norms", "items", "results"}) {
+            for (String k : new String[]{"data", "norms", "dinh_muc", "items", "results"}) {
                 if (obj.has(k) && obj.get(k).isJsonArray()) return obj.getAsJsonArray(k);
             }
         }
@@ -263,5 +323,13 @@ public class QuanLyDinhMucActivity extends AppCompatActivity {
         if (obj.has(k1) && !obj.get(k1).isJsonNull()) return obj.get(k1).getAsString();
         if (obj.has(k2) && !obj.get(k2).isJsonNull()) return obj.get(k2).getAsString();
         return macDinh;
+    }
+
+    private String docErrorBody(Response<?> response) {
+        try {
+            if (response.errorBody() != null) return response.errorBody().string();
+        } catch (Exception ignored) {
+        }
+        return "";
     }
 }
