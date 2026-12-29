@@ -47,7 +47,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".GiaoDienNguoiDung.QuanLyThucDonActivity"
+            android:name=".Adapter.QuanLyThucDonActivity"
             android:exported="false" />
 
         <activity
