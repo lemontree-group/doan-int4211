@@ -124,7 +124,17 @@ public interface GiaoDienApi {
 
     // --- 3.5. Quan ly ca an ---
     @GET("/api/admin/shifts")
-    Call<JsonElement> layDanhSachCaAn(@Header("Authorization") String token);
+    Call<JsonElement> layDanhSachCaAn(
+            @Header("Authorization") String token,
+            @Query("nha_may_id") String nhaMayId
+    );
+
+    @GET("/api/admin/shifts")
+    Call<JsonElement> layDanhSachCaAn(
+            @Header("Authorization") String token,
+            @Query("nha_may_id") String nhaMayId,
+            @Query("factoryId") String factoryId
+    );
 
     @GET("/api/admin/shifts/{id}")
     Call<ResponseBody> layChiTietCaAn(@Header("Authorization") String token, @Path("id") String id);
