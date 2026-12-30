@@ -2,4 +2,28 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Tên tiếng Việt không dấu (đang dùng trong Java/XML mới) -->
+    <color name="xanh_chinh">#1976D2</color>
+    <color name="xanh_dam">#1565C0</color>
+    <color name="nen_xam_nhat">#F4F7FB</color>
+    <color name="nen_trang">#FFFFFF</color>
+    <color name="vien_xam">#CBD5E1</color>
+    <color name="chu_chinh">#0F172A</color>
+    <color name="chu_phu">#64748B</color>
+    <color name="xanh_thanh_cong">#2E7D32</color>
+    <color name="cam_canh_bao">#EF6C00</color>
+    <color name="nen_nhan_xanh">#E3F2FD</color>
+
+    <!-- Giữ alias lt_* để tránh vỡ nếu file khác còn tham chiếu -->
+    <color name="lt_primary">@color/xanh_chinh</color>
+    <color name="lt_primary_dark">@color/xanh_dam</color>
+    <color name="lt_bg_screen">@color/nen_xam_nhat</color>
+    <color name="lt_surface">@color/nen_trang</color>
+    <color name="lt_border">@color/vien_xam</color>
+    <color name="lt_text_primary">@color/chu_chinh</color>
+    <color name="lt_text_secondary">@color/chu_phu</color>
+    <color name="lt_success">@color/xanh_thanh_cong</color>
+    <color name="lt_warning">@color/cam_canh_bao</color>
+    <color name="lt_chip_bg">@color/nen_nhan_xanh</color>
 </resources>

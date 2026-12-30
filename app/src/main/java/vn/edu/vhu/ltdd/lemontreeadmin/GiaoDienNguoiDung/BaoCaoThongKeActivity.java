@@ -120,7 +120,19 @@ public class BaoCaoThongKeActivity extends AppCompatActivity {
         if (btnTongHop != null) btnTongHop.setOnClickListener(v -> taiTongHop());
         if (btnNguyenLieu != null) btnNguyenLieu.setOnClickListener(v -> taiNguyenLieu());
 
+        capNhatTrangThaiNut();
         taiDanhSachNhaMay();
+    }
+
+    private void capNhatTrangThaiNut() {
+        if (btnTongHop != null) {
+            btnTongHop.setBackgroundResource(dangXemNguyenLieu ? R.drawable.nut_vien_xanh : R.drawable.nut_xanh_chinh);
+            btnTongHop.setTextColor(getColor(dangXemNguyenLieu ? R.color.xanh_dam : R.color.nen_trang));
+        }
+        if (btnNguyenLieu != null) {
+            btnNguyenLieu.setBackgroundResource(dangXemNguyenLieu ? R.drawable.nut_xanh_chinh : R.drawable.nut_vien_xanh);
+            btnNguyenLieu.setTextColor(getColor(dangXemNguyenLieu ? R.color.nen_trang : R.color.xanh_dam));
+        }
     }
 
     private String layAuthHeader() {
@@ -221,6 +233,7 @@ public class BaoCaoThongKeActivity extends AppCompatActivity {
         }
 
         dangXemNguyenLieu = false;
+        capNhatTrangThaiNut();
         setLoading(true);
         giaoDienApi.layBaoCaoTongHop(auth, factoryIdDangChon, ngayDangChon).enqueue(new Callback<JsonElement>() {
             @Override
@@ -263,6 +276,7 @@ public class BaoCaoThongKeActivity extends AppCompatActivity {
         }
 
         dangXemNguyenLieu = true;
+        capNhatTrangThaiNut();
         setLoading(true);
         giaoDienApi.layBaoCaoNguyenLieu(auth, factoryIdDangChon, ngayDangChon).enqueue(new Callback<JsonElement>() {
             @Override
@@ -489,11 +503,13 @@ public class BaoCaoThongKeActivity extends AppCompatActivity {
         TextView tv1 = new TextView(this);
         tv1.setText(cot1);
         tv1.setTypeface(tv1.getTypeface(), Typeface.BOLD);
+        tv1.setTextColor(getColor(R.color.xanh_dam));
         tv1.setPadding(0, padV, padH, padV);
 
         TextView tv2 = new TextView(this);
         tv2.setText(cot2);
         tv2.setTypeface(tv2.getTypeface(), Typeface.BOLD);
+        tv2.setTextColor(getColor(R.color.xanh_dam));
         tv2.setPadding(padH, padV, 0, padV);
         tv2.setSingleLine(false);
         tv2.setEllipsize(null);
@@ -513,10 +529,12 @@ public class BaoCaoThongKeActivity extends AppCompatActivity {
         TextView tv1 = new TextView(this);
         tv1.setText(cot1);
         tv1.setTypeface(tv1.getTypeface(), Typeface.BOLD);
+        tv1.setTextColor(getColor(R.color.xanh_chinh));
         tv1.setPadding(0, padV, padH, padV);
 
         TextView tv2 = new TextView(this);
         tv2.setText(cot2);
+        tv2.setTextColor(getColor(R.color.chu_chinh));
         tv2.setPadding(padH, padV, 0, padV);
         tv2.setTextIsSelectable(true);
         tv2.setSingleLine(false);
