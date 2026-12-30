@@ -97,6 +97,26 @@
                 android:layout_marginTop="8dp"
                 android:text="Chưa tra cứu phiếu"
                 android:textIsSelectable="true" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:background="#26000000" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Lịch sử phiếu đã quét / tra cứu"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/layoutLichSuPhieu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

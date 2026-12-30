@@ -12,6 +12,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TableLayout;
 import android.widget.TableRow;
@@ -25,6 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -41,9 +43,14 @@ import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
 
 import java.io.InputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import okhttp3.ResponseBody;
@@ -56,10 +63,13 @@ import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class TraCuuSuatAnActivity extends AppCompatActivity {
     private static final String TAG = "RECEIPT_3_7";
+    private static final String PREF_LICH_SU_PHIEU = "receipt_lookup_history";
+    private static final int MAX_LICH_SU = 25;
 
     private GiaoDienApi giaoDienApi;
     private EditText edtMaPhieu;
     private TextView tvKetQuaPhieu;
+    private LinearLayout layoutLichSuPhieu;
     private Button btnQuetQr;
     private Button btnTaiAnhQr;
     private Button btnTraCuu;
@@ -70,6 +80,8 @@ public class TraCuuSuatAnActivity extends AppCompatActivity {
     private String maPhieuHienTai = "";
     private boolean moBangSauKhiTraCuu = false;
     private AlertDialog bangThongTinDialog;
+
+    private final List<JsonObject> danhSachLichSu = new ArrayList<>();
 
     private final ActivityResultLauncher<ScanOptions> qrScanLauncher =
             registerForActivityResult(new ScanContract(), result -> {
@@ -109,6 +121,7 @@ public class TraCuuSuatAnActivity extends AppCompatActivity {
         giaoDienApi = CauHinhApiClient.getClient(this).create(GiaoDienApi.class);
         edtMaPhieu = findViewById(R.id.edtMaPhieu);
         tvKetQuaPhieu = findViewById(R.id.tvKetQuaPhieu);
+        layoutLichSuPhieu = findViewById(R.id.layoutLichSuPhieu);
 
         Button btnQuayLai = findViewById(R.id.btnQuayLaiPhieu);
         btnQuetQr = findViewById(R.id.btnQuetQrPhieu);
@@ -128,6 +141,8 @@ public class TraCuuSuatAnActivity extends AppCompatActivity {
         if (btnDieuChinh != null) btnDieuChinh.setOnClickListener(v -> hienHopThoaiDieuChinh());
 
         capNhatTrangThaiNutTheoQuyen(false);
+        taiLichSuPhieu();
+        renderLichSuPhieu();
     }
 
     private void kiemTraQuyenVaQuetQr() {
@@ -313,6 +328,7 @@ public class TraCuuSuatAnActivity extends AppCompatActivity {
                 phieuIdHienTai = !TextUtils.isEmpty(id) ? id : ma;
 
                 hienThiThongTinPhieu(obj, raw);
+                luuVaHienThiLichSu(ma, obj, raw);
                 capNhatTrangThaiNutTheoQuyen(true);
 
                 if (moBangSauKhiTraCuu) {
@@ -333,6 +349,126 @@ public class TraCuuSuatAnActivity extends AppCompatActivity {
         });
     }
 
+    private void luuVaHienThiLichSu(String maTraCuu, JsonObject obj, String raw) {
+        JsonObject banGhi = obj != null ? obj.deepCopy() : new JsonObject();
+        String id = layChuoiNhieuKhoa(banGhi, "id", "receipt_id", "phieu_id", "ma_phieu_id").trim();
+        String keyId = !TextUtils.isEmpty(id) ? id : phieuIdHienTai;
+        banGhi.addProperty("_lookup_code", maTraCuu);
+        banGhi.addProperty("_receipt_id", keyId);
+        banGhi.addProperty("_scanned_at",
+                new SimpleDateFormat("dd/MM HH:mm:ss", Locale.getDefault()).format(new Date()));
+        if (obj == null && !TextUtils.isEmpty(raw)) {
+            banGhi.addProperty("_raw", raw);
+        }
+
+        for (int i = danhSachLichSu.size() - 1; i >= 0; i--) {
+            JsonObject item = danhSachLichSu.get(i);
+            String oldId = layChuoiNhieuKhoa(item, "_receipt_id", "id");
+            String oldCode = layChuoiNhieuKhoa(item, "_lookup_code", "ma_qr", "code", "ma_phieu");
+            if ((!TextUtils.isEmpty(keyId) && keyId.equals(oldId))
+                    || (!TextUtils.isEmpty(maTraCuu) && maTraCuu.equalsIgnoreCase(oldCode))) {
+                danhSachLichSu.remove(i);
+            }
+        }
+
+        danhSachLichSu.add(0, banGhi);
+        while (danhSachLichSu.size() > MAX_LICH_SU) {
+            danhSachLichSu.remove(danhSachLichSu.size() - 1);
+        }
+
+        luuLichSuPhieu();
+        renderLichSuPhieu();
+    }
+
+    private void renderLichSuPhieu() {
+        if (layoutLichSuPhieu == null) return;
+        layoutLichSuPhieu.removeAllViews();
+
+        if (danhSachLichSu.isEmpty()) {
+            TextView tvTrong = new TextView(this);
+            tvTrong.setText("Chưa có phiếu nào được quét hoặc tra cứu");
+            layoutLichSuPhieu.addView(tvTrong);
+            return;
+        }
+
+        int pad = (int) (10 * getResources().getDisplayMetrics().density);
+        for (JsonObject item : danhSachLichSu) {
+            String lookupCode = layChuoiNhieuKhoa(item, "_lookup_code", "ma_qr", "code", "ma_phieu");
+            String congNhan = layChuoiNhieuKhoa(item, "ten_cong_nhan", "ho_ten", "worker_name", "cong_nhan_id");
+            String monAn = layChuoiNhieuKhoa(item, "ten_mon", "mon_an_ten", "thuc_don_ngay_id", "mon_an_id");
+            String trangThai = layChuoiNhieuKhoa(item, "trang_thai", "status", "da_nhan");
+            String thoiGian = layChuoiNhieuKhoa(item, "da_nhan_luc", "_scanned_at");
+            String raw = layChuoiNhieuKhoa(item, "_raw");
+
+            StringBuilder line = new StringBuilder();
+            line.append(TextUtils.isEmpty(lookupCode) ? "Phiếu" : lookupCode);
+            if (!TextUtils.isEmpty(trangThai)) line.append(" • ").append(trangThai);
+            if (!TextUtils.isEmpty(thoiGian)) line.append(" • ").append(thoiGian);
+            if (!TextUtils.isEmpty(congNhan) || !TextUtils.isEmpty(monAn)) {
+                line.append("\n");
+                if (!TextUtils.isEmpty(congNhan)) line.append(congNhan);
+                if (!TextUtils.isEmpty(congNhan) && !TextUtils.isEmpty(monAn)) line.append(" - ");
+                if (!TextUtils.isEmpty(monAn)) line.append(monAn);
+            }
+
+            TextView card = new TextView(this);
+            card.setText(line.toString());
+            card.setPadding(pad, pad, pad, pad);
+            card.setBackgroundColor(0x14000000);
+            card.setClickable(true);
+            card.setFocusable(true);
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            lp.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
+            card.setLayoutParams(lp);
+
+            card.setOnClickListener(v -> {
+                String id = layChuoiNhieuKhoa(item, "_receipt_id", "id");
+                if (!TextUtils.isEmpty(id)) phieuIdHienTai = id;
+                if (!TextUtils.isEmpty(lookupCode)) {
+                    maPhieuHienTai = lookupCode;
+                    if (edtMaPhieu != null) edtMaPhieu.setText(lookupCode);
+                }
+                hienThiThongTinPhieu(item, raw);
+                capNhatTrangThaiNutTheoQuyen(true);
+                hienBangThongTinVaXacNhan(item, raw);
+            });
+
+            layoutLichSuPhieu.addView(card);
+        }
+    }
+
+    private void luuLichSuPhieu() {
+        JsonArray arr = new JsonArray();
+        for (JsonObject obj : danhSachLichSu) {
+            arr.add(obj);
+        }
+        getSharedPreferences("lemontree_prefs", MODE_PRIVATE)
+                .edit()
+                .putString(PREF_LICH_SU_PHIEU, arr.toString())
+                .apply();
+    }
+
+    private void taiLichSuPhieu() {
+        danhSachLichSu.clear();
+        String json = getSharedPreferences("lemontree_prefs", MODE_PRIVATE)
+                .getString(PREF_LICH_SU_PHIEU, "");
+        if (TextUtils.isEmpty(json)) return;
+        try {
+            JsonElement el = JsonParser.parseString(json);
+            if (!el.isJsonArray()) return;
+            for (JsonElement item : el.getAsJsonArray()) {
+                if (item.isJsonObject()) {
+                    danhSachLichSu.add(item.getAsJsonObject());
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     private void hienBangThongTinVaXacNhan(JsonObject obj, String raw) {
         if (isFinishing() || isDestroyed()) return;
         if (bangThongTinDialog != null && bangThongTinDialog.isShowing()) {
@@ -344,18 +480,18 @@ public class TraCuuSuatAnActivity extends AppCompatActivity {
         table.setPadding(pad, pad, pad, pad / 2);
         table.setColumnStretchable(1, true);
 
-        String ma = layChuoiNhieuKhoa(obj, "code", "ma_phieu", "receipt_code");
+        String ma = layChuoiNhieuKhoa(obj, "ma_qr", "code", "ma_phieu", "receipt_code");
         String congNhan = layChuoiNhieuKhoa(obj, "ten_cong_nhan", "ho_ten", "worker_name", "cong_nhan_id");
         String nhaMay = layChuoiNhieuKhoa(obj, "ten_nha_may", "ma_nha_may", "nha_may_id");
         String ngay = layChuoiNhieuKhoa(obj, "ngay", "ngay_ap_dung", "date");
         String loaiSuat = layChuoiNhieuKhoa(obj, "loai_suat", "meal_type");
-        String monAn = layChuoiNhieuKhoa(obj, "ten_mon", "mon_an_ten", "mon_an_id");
+        String monAn = layChuoiNhieuKhoa(obj, "ten_mon", "mon_an_ten", "thuc_don_ngay_id", "mon_an_id");
         String trangThai = layChuoiNhieuKhoa(obj, "trang_thai", "status", "da_nhan");
-        String thoiDiemNhan = layChuoiNhieuKhoa(obj, "thoi_diem_nhan", "confirmed_at", "picked_up_at");
+        String thoiDiemNhan = layChuoiNhieuKhoa(obj, "da_nhan_luc", "thoi_diem_nhan", "confirmed_at", "picked_up_at");
         String lichSu = layChuoiNhieuKhoa(obj, "lich_su_dieu_chinh", "adjustment_history", "ly_do_dieu_chinh");
 
         themDongBang(table, "ID phiếu", phieuIdHienTai);
-        if (!TextUtils.isEmpty(ma)) themDongBang(table, "Mã phiếu", ma);
+        if (!TextUtils.isEmpty(ma)) themDongBang(table, "Mã phiếu / QR", ma);
         if (!TextUtils.isEmpty(congNhan)) themDongBang(table, "Công nhân", congNhan);
         if (!TextUtils.isEmpty(nhaMay)) themDongBang(table, "Nhà máy", nhaMay);
         if (!TextUtils.isEmpty(ngay)) themDongBang(table, "Ngày", ngay);
@@ -525,19 +661,19 @@ public class TraCuuSuatAnActivity extends AppCompatActivity {
             tvKetQuaPhieu.setText(raw);
             return;
         }
-        String ma = layChuoiNhieuKhoa(obj, "code", "ma_phieu", "receipt_code");
+        String ma = layChuoiNhieuKhoa(obj, "ma_qr", "code", "ma_phieu", "receipt_code");
         String congNhan = layChuoiNhieuKhoa(obj, "ten_cong_nhan", "ho_ten", "worker_name", "cong_nhan_id");
         String nhaMay = layChuoiNhieuKhoa(obj, "ten_nha_may", "ma_nha_may", "nha_may_id");
         String ngay = layChuoiNhieuKhoa(obj, "ngay", "ngay_ap_dung", "date");
         String loaiSuat = layChuoiNhieuKhoa(obj, "loai_suat", "meal_type");
-        String monAn = layChuoiNhieuKhoa(obj, "ten_mon", "mon_an_ten", "mon_an_id");
+        String monAn = layChuoiNhieuKhoa(obj, "ten_mon", "mon_an_ten", "thuc_don_ngay_id", "mon_an_id");
         String trangThai = layChuoiNhieuKhoa(obj, "trang_thai", "status", "da_nhan");
-        String thoiDiemNhan = layChuoiNhieuKhoa(obj, "thoi_diem_nhan", "confirmed_at", "picked_up_at");
+        String thoiDiemNhan = layChuoiNhieuKhoa(obj, "da_nhan_luc", "thoi_diem_nhan", "confirmed_at", "picked_up_at");
         String lichSu = layChuoiNhieuKhoa(obj, "lich_su_dieu_chinh", "adjustment_history", "ly_do_dieu_chinh");
 
         StringBuilder sb = new StringBuilder();
         sb.append("ID phiếu: ").append(phieuIdHienTai);
-        if (!TextUtils.isEmpty(ma)) sb.append("\nMã phiếu: ").append(ma);
+        if (!TextUtils.isEmpty(ma)) sb.append("\nMã phiếu / QR: ").append(ma);
         if (!TextUtils.isEmpty(congNhan)) sb.append("\nCông nhân: ").append(congNhan);
         if (!TextUtils.isEmpty(nhaMay)) sb.append("\nNhà máy: ").append(nhaMay);
         if (!TextUtils.isEmpty(ngay)) sb.append("\nNgày: ").append(ngay);
