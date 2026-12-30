@@ -2,61 +2,139 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingHorizontal="12dp"
-    android:paddingTop="40dp"
-    android:paddingBottom="12dp">
+    android:background="@color/nen_xam_nhat"
+    android:orientation="vertical">
 
-    <Button
-        android:id="@+id/btnQuayLaiDanhGia"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Quay lại" />
-
+    <!-- Header xanh đồng bộ toàn hệ thống -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        android:background="@color/xanh_chinh"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="14dp">
 
-        <Button
-            android:id="@+id/btnThongKeDanhGia"
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnQuayLaiDanhGia"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="← Quay lại"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Thống kê sao" />
-
-        <Button
-            android:id="@+id/btnDanhSachDanhGia"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:text="Danh sách" />
+            android:text="Quản lý đánh giá"
+            android:textColor="@color/nen_trang"
+            android:textSize="17sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <EditText
-        android:id="@+id/edtLocDanhGia"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="8dp"
-        android:hint="Lọc tên món, CHAY / THUONG hoặc nhận xét"
-        android:inputType="text"
-        android:paddingHorizontal="10dp" />
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="12dp">
 
-    <TextView
-        android:id="@+id/tvTongHopDanhGia"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Thống kê: đang tải..."
-        android:textStyle="bold" />
+        <!-- Khối chuyển chế độ và lọc -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/nen_the_chon"
+            android:orientation="vertical"
+            android:padding="10dp">
 
-    <ListView
-        android:id="@+id/lvDanhGia"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1"
-        android:dividerHeight="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnThongKeDanhGia"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nut_vien_xanh"
+                    android:minWidth="0dp"
+                    android:text="Thống kê sao"
+                    android:textAllCaps="false"
+                    android:textColor="@color/xanh_dam"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnDanhSachDanhGia"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nut_vien_xanh"
+                    android:minWidth="0dp"
+                    android:text="Danh sách"
+                    android:textAllCaps="false"
+                    android:textColor="@color/xanh_dam"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Ô 1: Nhập tên món hoặc ID (để trống = all) -->
+            <EditText
+                android:id="@+id/edtLocDanhGia"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/nen_the_trang"
+                android:hint="Tên món hoặc ID (để trống = tất cả)"
+                android:inputType="text"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/chu_chinh"
+                android:textColorHint="@color/chu_phu"
+                android:textSize="14sp" />
+
+            <!-- Ô 2: Lựa chọn Chay / Thường / Tất cả -->
+            <Spinner
+                android:id="@+id/spLoaiMonDanhGia"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/nen_the_trang"
+                android:paddingHorizontal="10dp"
+                android:spinnerMode="dropdown" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvTongHopDanhGia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/nen_the_trang"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:text="Thống kê: đang tải..."
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <ListView
+            android:id="@+id/lvDanhGia"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="8dp"
+            android:listSelector="@android:color/transparent"
+            android:paddingBottom="8dp" />
+    </LinearLayout>
 </LinearLayout>

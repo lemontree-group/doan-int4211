@@ -4,12 +4,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    app:cardCornerRadius="10dp"
+    app:cardBackgroundColor="@color/nen_trang"
+    app:cardCornerRadius="12dp"
     app:cardElevation="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/nen_the_trang"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="12dp">
@@ -25,6 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Gạo"
+                android:textColor="@color/chu_chinh"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -32,8 +35,9 @@
                 android:id="@+id/tvDinhMucSuat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="Định mức: 150 g/suất"
-                android:textColor="#666666"
+                android:textColor="@color/chu_phu"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -41,9 +45,13 @@
             android:id="@+id/tvTongCanMua"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/nhan_xanh_duong"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
             android:text="75.0 kg"
-            android:textColor="#1B5E20"
-            android:textSize="15sp"
+            android:textColor="@color/xanh_dam"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

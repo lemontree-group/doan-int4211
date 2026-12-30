@@ -3,50 +3,88 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingHorizontal="12dp"
-    android:paddingTop="40dp"
-    android:paddingBottom="12dp">
+    android:background="@color/nen_xam_nhat">
 
+    <!-- Header xanh đồng bộ app client -->
     <LinearLayout
         android:id="@+id/barCaAn"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@color/xanh_chinh"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnQuayLaiCaAn"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Quay lại" />
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="← Quay lại"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnChonNhaMayCaAn"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
             android:layout_marginStart="8dp"
-            android:text="NM #1" />
+            android:background="@drawable/nut_vien_xanh"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="NM #1"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <View
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnThemCaAn"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="+ Tạo ca ăn" />
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/nut_vien_xanh"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="+ Tạo ca ăn"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ListView
         android:id="@+id/lvCaAn"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="12dp"
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="8dp"
+        android:listSelector="@android:color/transparent"
+        android:paddingBottom="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -56,8 +94,13 @@
         android:id="@+id/tvTrongCaAn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@drawable/nen_the_trang"
         android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
         android:text="Chưa có ca ăn nào"
+        android:textColor="@color/chu_phu"
+        android:textSize="15sp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/lvCaAn"
         app:layout_constraintEnd_toEndOf="@id/lvCaAn"

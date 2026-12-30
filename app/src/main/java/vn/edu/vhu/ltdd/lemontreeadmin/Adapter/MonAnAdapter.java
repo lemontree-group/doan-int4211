@@ -88,9 +88,7 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
         String moTaText = (mon.moTa != null && !mon.moTa.trim().isEmpty())
                 ? mon.moTa.trim()
                 : "Không có";
-        String nguyenLieuText = (mon.nguyenLieu != null && !mon.nguyenLieu.trim().isEmpty())
-                ? mon.nguyenLieu.trim()
-                : "Chưa cập nhật";
+
         String diUngText = (mon.canhBaoDiUng != null && !mon.canhBaoDiUng.trim().isEmpty())
                 ? mon.canhBaoDiUng.trim()
                 : "Không có";
@@ -100,7 +98,7 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
             holder.tvGiaMon.setText("Loại: " + loai + " • " + caloText);
         }
         holder.tvMoTaMon.setText("Mô tả: " + moTaText);
-        holder.tvNguyenLieuMon.setText("Nguyên liệu: " + nguyenLieuText);
+
         holder.tvDiUngMon.setText("Cảnh báo dị ứng: " + diUngText);
 
         holder.itemView.setOnClickListener(v -> {
@@ -141,14 +139,14 @@ public class MonAnAdapter extends RecyclerView.Adapter<MonAnAdapter.MonAnViewHol
     }
 
     static class MonAnViewHolder extends RecyclerView.ViewHolder {
-        TextView tvTenMon, tvGiaMon, tvMoTaMon, tvNguyenLieuMon, tvDiUngMon;
+        TextView tvTenMon, tvGiaMon, tvMoTaMon, tvDiUngMon;
 
         public MonAnViewHolder(@NonNull View itemView) {
             super(itemView);
             tvTenMon = itemView.findViewById(R.id.tvTenMon);
             tvGiaMon = itemView.findViewById(R.id.tvGiaMon);
             tvMoTaMon = itemView.findViewById(R.id.tvMoTaMon);
-            tvNguyenLieuMon = itemView.findViewById(R.id.tvNguyenLieuMon);
+
             tvDiUngMon = itemView.findViewById(R.id.tvDiUngMon);
         }
     }

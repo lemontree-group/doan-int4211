@@ -3,46 +3,71 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingHorizontal="12dp"
-    android:paddingTop="40dp"
-    android:paddingBottom="12dp">
+    android:background="@color/nen_xam_nhat">
 
+    <!-- Header xanh đồng bộ app client -->
     <LinearLayout
         android:id="@+id/barDinhMuc"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@color/xanh_chinh"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnQuayLaiDinhMuc"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
             android:maxLines="1"
-            android:text="Quay lại" />
+            android:paddingHorizontal="12dp"
+            android:text="← Quay lại"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
-        <View
+        <TextView
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="Định mức"
+            android:textColor="@color/nen_trang"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnThemDinhMuc"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
             android:maxLines="1"
-            android:text="+ Thêm định mức" />
+            android:paddingHorizontal="12dp"
+            android:text="+ Thêm định mức"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ListView
         android:id="@+id/lvDinhMuc"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:dividerHeight="1dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="12dp"
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="8dp"
+        android:paddingBottom="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -52,11 +77,15 @@
         android:id="@+id/tvTrongDinhMuc"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@drawable/nen_the_trang"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
         android:text="Chưa có định mức nào"
-        android:textSize="16sp"
+        android:textColor="@color/chu_phu"
+        android:textSize="15sp"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/barDinhMuc" />
+        app:layout_constraintBottom_toBottomOf="@id/lvDinhMuc"
+        app:layout_constraintEnd_toEndOf="@id/lvDinhMuc"
+        app:layout_constraintStart_toStartOf="@id/lvDinhMuc"
+        app:layout_constraintTop_toTopOf="@id/lvDinhMuc" />
 </androidx.constraintlayout.widget.ConstraintLayout>

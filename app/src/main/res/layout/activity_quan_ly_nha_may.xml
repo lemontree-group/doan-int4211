@@ -2,23 +2,30 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7F5"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:background="@color/nen_xam_nhat"
+    android:orientation="vertical">
 
+    <!-- Header xanh đồng bộ app client -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:layout_marginBottom="8dp"
+        android:background="@color/xanh_chinh"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="14dp">
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnQuayLaiNhaMay"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Quay lại" />
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
+            android:paddingHorizontal="12dp"
+            android:text="← Quay lại"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="0dp"
@@ -26,48 +33,81 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:text="Danh sách nhà máy"
-            android:textSize="20sp"
+            android:textColor="@color/nen_trang"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnThemNhaMay"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#2E7D32"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
+            android:paddingHorizontal="12dp"
             android:text="+ Thêm"
-            android:textColor="#FFFFFF" />
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <EditText
-        android:id="@+id/edtTimNhaMay"
+    <!-- Khung nội dung -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:background="@android:drawable/edit_text"
-        android:hint="Tìm nhà máy, mã, số ca / giờ ăn..."
-        android:inputType="text"
-        android:padding="10dp" />
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="12dp">
 
-    <ProgressBar
-        android:id="@+id/progressBarNhaMay"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:visibility="gone" />
+        <!-- Ô tìm kiếm trong thẻ bo góc -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/nen_the_chon"
+            android:orientation="vertical"
+            android:padding="10dp">
 
-    <TextView
-        android:id="@+id/tvTrongNhaMay"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="16dp"
-        android:text="Chưa có dữ liệu nhà máy"
-        android:visibility="gone" />
+            <EditText
+                android:id="@+id/edtTimNhaMay"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/nen_the_trang"
+                android:drawableStart="@android:drawable/ic_menu_search"
+                android:drawablePadding="8dp"
+                android:hint="Tìm nhà máy, mã, số ca / giờ ăn..."
+                android:inputType="text"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/chu_chinh"
+                android:textColorHint="@color/chu_phu"
+                android:textSize="14sp" />
+        </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvNhaMay"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        <ProgressBar
+            android:id="@+id/progressBarNhaMay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:indeterminateTint="@color/xanh_chinh"
+            android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/tvTrongNhaMay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/nen_the_trang"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="Chưa có dữ liệu nhà máy"
+            android:textColor="@color/chu_phu"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvNhaMay"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp" />
+    </LinearLayout>
 </LinearLayout>

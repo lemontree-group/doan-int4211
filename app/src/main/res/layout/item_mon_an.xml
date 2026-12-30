@@ -2,38 +2,64 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/nen_the_trang"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
-    <TextView
-        android:id="@+id/tvTenMon"
+    <!-- Hàng trên: Tên món + Badge giá -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvGiaMon"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" />
+        <TextView
+            android:id="@+id/tvTenMon"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Tên món ăn"
+            android:textColor="@color/chu_chinh"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/tvGiaMon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/nhan_xanh_duong"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="28.000đ"
+            android:textColor="@color/xanh_dam"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Mô tả món -->
     <TextView
         android:id="@+id/tvMoTaMon"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" />
+        android:layout_marginTop="6dp"
+        android:text="Mô tả món ăn"
+        android:textColor="@color/chu_phu"
+        android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/tvNguyenLieuMon"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" />
-
+    <!-- Cảnh báo dị ứng -->
     <TextView
         android:id="@+id/tvDiUngMon"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" />
+        android:layout_marginTop="8dp"
+        android:background="@drawable/nhan_cam"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="5dp"
+        android:text="Dị ứng: ..."
+        android:textColor="@color/cam_canh_bao"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 
 </LinearLayout>

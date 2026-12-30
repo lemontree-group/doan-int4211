@@ -5,10 +5,13 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,6 +41,7 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
     private GiaoDienApi giaoDienApi;
     private TextView tvTongHop;
     private EditText edtLoc;
+    private Spinner spLoaiMon;
     private Button btnThongKe;
     private Button btnDanhSach;
 
@@ -45,6 +49,7 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
     private final List<String> dsHienThi = new ArrayList<>();
     private ArrayAdapter<String> adapter;
     private boolean dangXemThongKe = true;
+    private String loaiMonDangChon = "all"; // "all" | "chay" | "thuong"
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +59,7 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
         giaoDienApi = CauHinhApiClient.getClient(this).create(GiaoDienApi.class);
         tvTongHop = findViewById(R.id.tvTongHopDanhGia);
         edtLoc = findViewById(R.id.edtLocDanhGia);
+        spLoaiMon = findViewById(R.id.spLoaiMonDanhGia);
         btnThongKe = findViewById(R.id.btnThongKeDanhGia);
         btnDanhSach = findViewById(R.id.btnDanhSachDanhGia);
         ListView lvDanhGia = findViewById(R.id.lvDanhGia);
@@ -64,6 +70,36 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
         if (btnQuayLai != null) btnQuayLai.setOnClickListener(v -> finish());
         if (btnThongKe != null) btnThongKe.setOnClickListener(v -> taiTongHop());
         if (btnDanhSach != null) btnDanhSach.setOnClickListener(v -> taiDanhSach());
+
+        if (spLoaiMon != null) {
+            String[] luaChonLoai = new String[]{
+                    "Tất cả (Chay & Thường)",
+                    "Chay",
+                    "Thường"
+            };
+            ArrayAdapter<String> loaiAdapter = new ArrayAdapter<>(
+                    this,
+                    android.R.layout.simple_spinner_dropdown_item,
+                    luaChonLoai
+            );
+            spLoaiMon.setAdapter(loaiAdapter);
+            spLoaiMon.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (position == 1) {
+                        loaiMonDangChon = "chay";
+                    } else if (position == 2) {
+                        loaiMonDangChon = "thuong";
+                    } else {
+                        loaiMonDangChon = "all";
+                    }
+                    renderDanhSach();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) { }
+            });
+        }
 
         if (edtLoc != null) {
             edtLoc.addTextChangedListener(new TextWatcher() {
@@ -111,10 +147,14 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
                 for (JsonElement el : arr) {
                     if (el.isJsonObject()) duLieuGoc.add(el.getAsJsonObject());
                 }
-                Collections.sort(duLieuGoc, (a, b) -> Double.compare(
-                        parseDouble(layChuoi(b, "diem_trung_binh", "avg_rating", "average")),
-                        parseDouble(layChuoi(a, "diem_trung_binh", "avg_rating", "average"))
-                ));
+                Collections.sort(duLieuGoc, (a, b) -> {
+                    int cmpLuot = Integer.compare(tinhTongLuot(b), tinhTongLuot(a));
+                    if (cmpLuot != 0) return cmpLuot;
+                    return Double.compare(
+                            parseDouble(layChuoi(b, "diem_trung_binh", "avg_rating", "average")),
+                            parseDouble(layChuoi(a, "diem_trung_binh", "avg_rating", "average"))
+                    );
+                });
                 renderDanhSach();
             }
 
@@ -165,7 +205,9 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
         String keyword = edtLoc != null ? edtLoc.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
         List<JsonObject> filtered = new ArrayList<>();
         for (JsonObject obj : duLieuGoc) {
-            if (TextUtils.isEmpty(keyword) || obj.toString().toLowerCase(Locale.ROOT).contains(keyword)) {
+            boolean khopLoai = khopLoaiMon(obj, loaiMonDangChon);
+            boolean khopTuKhoa = TextUtils.isEmpty(keyword) || khopTenHoacId(obj, keyword);
+            if (khopLoai && khopTuKhoa) {
                 filtered.add(obj);
             }
         }
@@ -177,7 +219,7 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
             int coDiem = 0;
             for (int i = 0; i < filtered.size(); i++) {
                 JsonObject obj = filtered.get(i);
-                tongLuot += parseInt(layChuoi(obj, "tong_danh_gia", "total_reviews", "count"));
+                tongLuot += tinhTongLuot(obj);
                 double diem = parseDouble(layChuoi(obj, "diem_trung_binh", "avg_rating", "average"));
                 if (diem > 0) {
                     tongDiem += diem;
@@ -189,13 +231,13 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
             if (tvTongHop != null) {
                 tvTongHop.setText(String.format(
                         Locale.getDefault(),
-                        "Thống kê %d món • %d lượt • TB: %.2f★",
-                        filtered.size(), tongLuot, avgAll
+                        "Thống kê %d món • %d lượt • TB: %.2f★ • %s",
+                        filtered.size(), tongLuot, avgAll, nhanLoaiDangChon()
                 ));
             }
         } else {
             if (tvTongHop != null) {
-                tvTongHop.setText("Danh sách đánh giá: " + filtered.size() + " bản ghi");
+                tvTongHop.setText("Danh sách đánh giá: " + filtered.size() + " bản ghi • " + nhanLoaiDangChon());
             }
             for (int i = 0; i < filtered.size(); i++) {
                 dsHienThi.add(formatDanhGia(i + 1, filtered.get(i)));
@@ -208,28 +250,88 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
     }
 
+    private String nhanLoaiDangChon() {
+        if ("chay".equals(loaiMonDangChon)) return "Chay";
+        if ("thuong".equals(loaiMonDangChon)) return "Thường";
+        return "Tất cả";
+    }
+
+    private boolean khopTenHoacId(JsonObject obj, String keyword) {
+        String tenMon = layChuoi(obj, "ten_mon_an", "ten_mon", "dish_name", "name").toLowerCase(Locale.ROOT);
+        String idMon = layChuoi(obj, "mon_an_id", "dish_id", "id").toLowerCase(Locale.ROOT);
+        return tenMon.contains(keyword) || idMon.equals(keyword) || idMon.contains(keyword);
+    }
+
+    private boolean khopLoaiMon(JsonObject obj, String loaiChon) {
+        if ("all".equals(loaiChon)) return true;
+
+        String raw = layChuoi(obj, "loai", "loai_mon", "meal_type", "type", "is_vegetarian")
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
+        boolean laChay = raw.contains("chay") || raw.contains("veg") || "1".equals(raw) || "true".equals(raw);
+        boolean laThuong = raw.contains("thuong") || raw.contains("thường") || raw.contains("normal")
+                || raw.contains("meat") || "0".equals(raw) || "false".equals(raw);
+
+        if ("chay".equals(loaiChon)) return laChay;
+        if ("thuong".equals(loaiChon)) return laThuong || (!laChay && raw.isEmpty());
+        return true;
+    }
+
     private String formatThongKe(int stt, JsonObject obj) {
         String tenMon = layChuoi(obj, "ten_mon_an", "ten_mon", "dish_name", "name");
         String loai = layChuoi(obj, "loai", "meal_type", "type");
-        String tong = layChuoi(obj, "tong_danh_gia", "total_reviews", "count");
         String diem = layChuoi(obj, "diem_trung_binh", "avg_rating", "average");
-        String s5 = emptyAsZero(layChuoi(obj, "nam_sao", "star_5", "5_star"));
-        String s4 = emptyAsZero(layChuoi(obj, "bon_sao", "star_4", "4_star"));
-        String s3 = emptyAsZero(layChuoi(obj, "ba_sao", "star_3", "3_star"));
-        String s2 = emptyAsZero(layChuoi(obj, "hai_sao", "star_2", "2_star"));
-        String s1 = emptyAsZero(layChuoi(obj, "mot_sao", "star_1", "1_star"));
+
+        int s5 = parseInt(layChuoi(obj, "nam_sao", "star_5", "5_star"));
+        int s4 = parseInt(layChuoi(obj, "bon_sao", "star_4", "4_star"));
+        int s3 = parseInt(layChuoi(obj, "ba_sao", "star_3", "3_star"));
+        int s2 = parseInt(layChuoi(obj, "hai_sao", "star_2", "2_star"));
+        int s1 = parseInt(layChuoi(obj, "mot_sao", "star_1", "1_star"));
+
+        int tong = tinhTongLuot(obj, s5, s4, s3, s2, s1);
+
+        List<StarStat> mucSao = new ArrayList<>();
+        mucSao.add(new StarStat(5, s5, tong));
+        mucSao.add(new StarStat(4, s4, tong));
+        mucSao.add(new StarStat(3, s3, tong));
+        mucSao.add(new StarStat(2, s2, tong));
+        mucSao.add(new StarStat(1, s1, tong));
+
+        Collections.sort(mucSao, (a, b) -> {
+            int cmpPct = Double.compare(b.phanTram, a.phanTram);
+            if (cmpPct != 0) return cmpPct;
+            int cmpSoLuot = Integer.compare(b.soLuot, a.soLuot);
+            if (cmpSoLuot != 0) return cmpSoLuot;
+            return Integer.compare(b.sao, a.sao);
+        });
 
         StringBuilder sb = new StringBuilder();
         sb.append("#").append(stt).append(" • ").append(TextUtils.isEmpty(tenMon) ? "Món ăn" : tenMon);
         if (!TextUtils.isEmpty(loai)) sb.append(" [").append(loai).append("]");
-        sb.append("\nĐiểm TB: ").append(TextUtils.isEmpty(diem) ? "0" : diem).append("★");
-        sb.append(" • Tổng: ").append(TextUtils.isEmpty(tong) ? "0" : tong).append(" lượt");
-        sb.append("\n5★: ").append(s5)
-                .append(" | 4★: ").append(s4)
-                .append(" | 3★: ").append(s3)
-                .append(" | 2★: ").append(s2)
-                .append(" | 1★: ").append(s1);
+        sb.append("\nTB: ").append(TextUtils.isEmpty(diem) ? "0" : diem).append("★  •  ").append(tong).append(" lượt");
+
+        for (StarStat item : mucSao) {
+            sb.append("\n").append(item.sao).append("★: ")
+                    .append(String.format(Locale.getDefault(), "%.0f%%", item.phanTram))
+                    .append(" (").append(item.soLuot).append(" lượt)");
+        }
         return sb.toString();
+    }
+
+    private int tinhTongLuot(JsonObject obj) {
+        int s5 = parseInt(layChuoi(obj, "nam_sao", "star_5", "5_star"));
+        int s4 = parseInt(layChuoi(obj, "bon_sao", "star_4", "4_star"));
+        int s3 = parseInt(layChuoi(obj, "ba_sao", "star_3", "3_star"));
+        int s2 = parseInt(layChuoi(obj, "hai_sao", "star_2", "2_star"));
+        int s1 = parseInt(layChuoi(obj, "mot_sao", "star_1", "1_star"));
+        return tinhTongLuot(obj, s5, s4, s3, s2, s1);
+    }
+
+    private int tinhTongLuot(JsonObject obj, int s5, int s4, int s3, int s2, int s1) {
+        int tongApi = parseInt(layChuoi(obj, "tong_danh_gia", "total_reviews", "count"));
+        int tongSao = s5 + s4 + s3 + s2 + s1;
+        return tongApi > 0 ? tongApi : tongSao;
     }
 
     private String formatDanhGia(int stt, JsonObject obj) {
@@ -276,10 +378,6 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
         return "";
     }
 
-    private String emptyAsZero(String v) {
-        return TextUtils.isEmpty(v) ? "0" : v;
-    }
-
     private int parseInt(String v) {
         try {
             return Integer.parseInt(v.trim());
@@ -314,6 +412,18 @@ public class QuanLyDanhGiaActivity extends AppCompatActivity {
             return err != null ? err.string() : "";
         } catch (Exception ignored) {
             return "";
+        }
+    }
+
+    private static class StarStat {
+        final int sao;
+        final int soLuot;
+        final double phanTram;
+
+        StarStat(int sao, int soLuot, int tongLuot) {
+            this.sao = sao;
+            this.soLuot = soLuot;
+            this.phanTram = tongLuot > 0 ? (soLuot * 100.0) / tongLuot : 0.0;
         }
     }
 }

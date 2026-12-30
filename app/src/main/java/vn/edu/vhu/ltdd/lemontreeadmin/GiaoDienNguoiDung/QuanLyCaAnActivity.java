@@ -93,10 +93,10 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
 
     private void khoiTaoDanhSachNhaMayMacDinh() {
         danhSachNhaMay.clear();
-        danhSachNhaMay.add(new FactoryOption("1", "Nhà máy 1"));
-        danhSachNhaMay.add(new FactoryOption("2", "Nhà máy 2"));
-        danhSachNhaMay.add(new FactoryOption("3", "Nhà máy 3"));
-        danhSachNhaMay.add(new FactoryOption("4", "Nhà máy 4"));
+        danhSachNhaMay.add(new FactoryOption("1", "NM01", "Nhà máy 1"));
+        danhSachNhaMay.add(new FactoryOption("2", "NM02", "Nhà máy 2"));
+        danhSachNhaMay.add(new FactoryOption("3", "NM03", "Nhà máy 3"));
+        danhSachNhaMay.add(new FactoryOption("4", "NM04", "Nhà máy 4"));
     }
 
     private void taiDanhSachNhaMay() {
@@ -108,20 +108,26 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
             public void onResponse(@NonNull Call<JsonElement> call, @NonNull Response<JsonElement> response) {
                 if (!response.isSuccessful() || response.body() == null) return;
                 JsonArray arr = tachMang(response.body());
-                if (arr.size() == 0) return;
+                if (arr.isEmpty()) return;
 
                 List<FactoryOption> parsed = new ArrayList<>();
                 for (JsonElement el : arr) {
                     if (!el.isJsonObject()) continue;
                     JsonObject o = el.getAsJsonObject();
-                    String id = layChuoi(o, "id", "ma_nha_may_id", "");
+                    String id = layChuoi(o, "id", "ma_nha_may_id", "").trim();
                     if (TextUtils.isEmpty(id)) continue;
-                    String ten = layChuoi(o, "ten", "ten_nha_may", "");
-                    if (TextUtils.isEmpty(ten)) {
-                        ten = layChuoi(o, "ma_nha_may", "", "");
+
+                    String ma = layChuoi(o, "ma_nha_may", "code", "").trim();
+                    if (TextUtils.isEmpty(ma)) {
+                        ma = "NM #" + id;
                     }
-                    String label = "Nhà máy " + id + (TextUtils.isEmpty(ten) ? "" : " - " + ten);
-                    parsed.add(new FactoryOption(id.trim(), label));
+
+                    String ten = layChuoi(o, "ten", "ten_nha_may", "").trim();
+                    if (TextUtils.isEmpty(ten)) {
+                        ten = "Nhà máy " + id;
+                    }
+
+                    parsed.add(new FactoryOption(id, ma, ten));
                 }
                 if (!parsed.isEmpty()) {
                     danhSachNhaMay.clear();
@@ -137,16 +143,22 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
         });
     }
 
-    private String layTenNhaMay(String id) {
+    private FactoryOption timNhaMay(String id) {
         for (FactoryOption opt : danhSachNhaMay) {
-            if (opt.id.equals(id)) return opt.label;
+            if (opt.id.equals(id)) return opt;
         }
-        return "Nhà máy " + id;
+        return new FactoryOption(id, "NM #" + id, "Nhà máy " + id);
+    }
+
+    private String layTenNhaMay(String id) {
+        return timNhaMay(id).label;
     }
 
     private void capNhatNhanNhaMay() {
         if (btnChonNhaMay != null) {
-            btnChonNhaMay.setText("NM #" + nhaMayIdHienTai);
+            FactoryOption opt = timNhaMay(nhaMayIdHienTai);
+            // Hiển thị mã + tên nhà máy ngay trên nút chọn nhà máy
+            btnChonNhaMay.setText(opt.ma + " • " + opt.ten);
         }
     }
 
@@ -545,11 +557,15 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
 
     private static class FactoryOption {
         final String id;
+        final String ma;
+        final String ten;
         final String label;
 
-        FactoryOption(String id, String label) {
+        FactoryOption(String id, String ma, String ten) {
             this.id = id;
-            this.label = label;
+            this.ma = ma;
+            this.ten = ten;
+            this.label = ma + " - " + ten;
         }
     }
 }

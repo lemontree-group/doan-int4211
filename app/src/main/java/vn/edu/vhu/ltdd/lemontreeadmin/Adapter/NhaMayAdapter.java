@@ -16,12 +16,21 @@ import vn.edu.vhu.ltdd.lemontreeadmin.R;
 
 public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayViewHolder> {
 
+    public interface OnNhaMayClickListener {
+        void onClick(NhaMay nhaMay, int position);
+    }
+
     private final List<NhaMay> danhSach = new ArrayList<>();
+    private OnNhaMayClickListener clickListener;
 
     public NhaMayAdapter(List<NhaMay> danhSach) {
         if (danhSach != null) {
             this.danhSach.addAll(danhSach);
         }
+    }
+
+    public void setOnNhaMayClickListener(OnNhaMayClickListener listener) {
+        this.clickListener = listener;
     }
 
     public void capNhatDanhSach(List<NhaMay> dsMoi) {
@@ -49,6 +58,20 @@ public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayView
         ganText(holder.tvMaNhaMay, "Mã: " + (khongRong(nm.maNhaMayCode) ? nm.maNhaMayCode : "---"), null);
         ganText(holder.tvDiaChi, "Địa chỉ: " + (khongRong(nm.diaChi) ? nm.diaChi : "Chưa cập nhật"), null);
         ganText(holder.tvSoDienThoai, "SĐT: " + (khongRong(nm.soDienThoai) ? nm.soDienThoai : "Chưa cập nhật"), null);
+
+        if (holder.tvTenNhaMay != null) {
+            holder.tvTenNhaMay.setTextColor(holder.itemView.getContext().getColor(R.color.chu_chinh));
+        }
+        if (holder.tvMaNhaMay != null) {
+            holder.tvMaNhaMay.setBackgroundResource(R.drawable.nhan_xanh_duong);
+            holder.tvMaNhaMay.setTextColor(holder.itemView.getContext().getColor(R.color.xanh_dam));
+        }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (clickListener != null) {
+                clickListener.onClick(nm, holder.getBindingAdapterPosition());
+            }
+        });
     }
 
     private void ganText(TextView tv, String giaTri, String macDinh) {

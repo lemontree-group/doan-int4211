@@ -3,66 +3,111 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingHorizontal="12dp"
-    android:paddingTop="40dp"
-    android:paddingBottom="12dp">
+    android:background="@color/nen_xam_nhat">
 
+    <!-- Header xanh đồng bộ app client -->
     <LinearLayout
         android:id="@+id/barTaiKhoan"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@color/xanh_chinh"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnQuayLaiTaiKhoan"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
             android:minWidth="0dp"
-            android:paddingHorizontal="8dp"
-            android:text="Quay lại" />
+            android:paddingHorizontal="10dp"
+            android:text="← Quay lại"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSortNhaMayTaiKhoan"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/nut_vien_xanh"
             android:minWidth="0dp"
-            android:paddingHorizontal="8dp"
-            android:text="NM: Tất cả" />
+            android:paddingHorizontal="10dp"
+            android:text="NM: Tất cả"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <View
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnThemTaiKhoan"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
             android:minWidth="0dp"
-            android:paddingHorizontal="8dp"
-            android:text="+ Tạo" />
+            android:paddingHorizontal="12dp"
+            android:text="+ Tạo"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
+
+    <!-- Thẻ chú thích vai trò cố định khi tạo -->
+    <TextView
+        android:id="@+id/tvGhiChuVaiTro"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/nhan_xanh_duong"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:text="Tài khoản tạo mới mặc định: Nhân viên căn tin"
+        android:textColor="@color/xanh_dam"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/barTaiKhoan" />
 
     <ListView
         android:id="@+id/lvTaiKhoan"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginHorizontal="12dp"
         android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/barTaiKhoan" />
+        app:layout_constraintTop_toBottomOf="@id/tvGhiChuVaiTro" />
 
     <TextView
         android:id="@+id/tvTrongTaiKhoan"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@drawable/nen_the_trang"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
         android:text="Chưa có tài khoản nào"
+        android:textColor="@color/chu_phu"
+        android:textSize="14sp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/lvTaiKhoan"
         app:layout_constraintEnd_toEndOf="@id/lvTaiKhoan"
@@ -73,6 +118,7 @@
         android:id="@+id/progressBarTaiKhoan"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:indeterminateTint="@color/xanh_chinh"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/lvTaiKhoan"
         app:layout_constraintEnd_toEndOf="@id/lvTaiKhoan"
