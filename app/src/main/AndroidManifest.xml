@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -47,7 +53,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".Adapter.QuanLyThucDonActivity"
+            android:name=".GiaoDienNguoiDung.QuanLyThucDonActivity"
             android:exported="false" />
 
         <activity
@@ -65,6 +71,12 @@
         <activity
             android:name=".GiaoDienNguoiDung.TraCuuSuatAnActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".GiaoDienNguoiDung.QrScannerActivity"
+            android:screenOrientation="fullSensor"
+            android:stateNotNeeded="true"
+            tools:replace="android:screenOrientation" />
 
         <activity
             android:name=".GiaoDienNguoiDung.BaoCaoThongKeActivity"

@@ -18,7 +18,30 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:hint="Nhập mã QR hoặc mã phiếu" />
+        android:hint="Nhập mã QR hoặc mã phiếu"
+        android:inputType="text" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnQuetQrPhieu"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Quét QR" />
+
+        <Button
+            android:id="@+id/btnTaiAnhQrPhieu"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="Tải ảnh lên" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -56,11 +79,24 @@
         android:layout_marginTop="12dp"
         android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/tvKetQuaPhieu"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Chưa tra cứu phiếu"
-            android:textIsSelectable="true" />
+            android:orientation="vertical">
+
+            <TableLayout
+                android:id="@+id/tblThongTinPhieu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:stretchColumns="1" />
+
+            <TextView
+                android:id="@+id/tvKetQuaPhieu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Chưa tra cứu phiếu"
+                android:textIsSelectable="true" />
+        </LinearLayout>
     </ScrollView>
 </LinearLayout>
