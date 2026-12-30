@@ -2,21 +2,175 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingHorizontal="12dp"
-    android:paddingTop="40dp"
-    android:paddingBottom="12dp">
+    android:background="@color/nen_xam_nhat"
+    android:orientation="vertical">
 
-    <Button
-        android:id="@+id/btnQuayLaiPhanAnh"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Quay lại" />
-
-    <ListView
-        android:id="@+id/lvPhanAnh"
+    <!-- Header xanh dong bo toan he thong -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1" />
+        android:layout_height="wrap_content"
+        android:background="@color/xanh_chinh"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="14dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnQuayLaiPhanAnh"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="← Quay lại"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:text="Quản lý phản ánh"
+            android:textColor="@color/nen_trang"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnTaiLaiPhanAnh"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/nut_vien_xanh"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="Tải lại"
+            android:textAllCaps="false"
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <!-- Khoi loc va lua chon sap xep -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/nen_the_chon"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <EditText
+                android:id="@+id/edtLocPhanAnh"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:autofillHints="name"
+                android:background="@drawable/nen_the_trang"
+                android:hint="Tìm theo nhà máy, lý do, người gửi hoặc ID"
+                android:inputType="text"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/chu_chinh"
+                android:textColorHint="@color/chu_phu"
+                android:textSize="14sp" />
+
+            <!-- Hang 1: Nha may + Muc do -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Spinner
+                    android:id="@+id/spNhaMayPhanAnh"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nen_the_trang"
+                    android:paddingHorizontal="8dp"
+                    android:spinnerMode="dropdown" />
+
+                <Spinner
+                    android:id="@+id/spMucDoPhanAnh"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nen_the_trang"
+                    android:paddingHorizontal="8dp"
+                    android:spinnerMode="dropdown" />
+            </LinearLayout>
+
+            <!-- Hang 2: Trang thai + Sap xep -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Spinner
+                    android:id="@+id/spTrangThaiPhanAnh"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nen_the_trang"
+                    android:paddingHorizontal="8dp"
+                    android:spinnerMode="dropdown" />
+
+                <Spinner
+                    android:id="@+id/spSapXepPhanAnh"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nen_the_trang"
+                    android:paddingHorizontal="8dp"
+                    android:spinnerMode="dropdown" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvTongHopPhanAnh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/nen_the_trang"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:text="Phản ánh: đang tải..."
+            android:textColor="@color/xanh_dam"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <ListView
+            android:id="@+id/lvPhanAnh"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="8dp"
+            android:listSelector="@android:color/transparent"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvTrongPhanAnh"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/nen_the_trang"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:text="Chưa có phản ánh nào"
+            android:textColor="@color/chu_phu"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

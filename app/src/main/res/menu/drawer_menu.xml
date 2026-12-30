@@ -52,33 +52,8 @@
             android:title="Quản lý phản ánh" />
     </group>
 
-    <item android:title="Tiện ích &amp; Tài khoản">
+    <item android:title="Tài khoản">
         <menu>
-            <item
-                android:id="@+id/nav_chot_suat"
-                android:icon="@android:drawable/ic_menu_today"
-                android:title="Chốt suất ăn" />
-
-            <item
-                android:id="@+id/nav_thuc_don_tuan"
-                android:icon="@android:drawable/ic_menu_agenda"
-                android:title="Soạn thực đơn tuần" />
-
-            <item
-                android:id="@+id/nav_phieu_di_cho"
-                android:icon="@android:drawable/ic_menu_save"
-                android:title="Phiếu đi chợ" />
-
-            <item
-                android:id="@+id/nav_bao_cao_cong_no"
-                android:icon="@android:drawable/ic_menu_myplaces"
-                android:title="Báo cáo &amp; Công nợ" />
-
-            <item
-                android:id="@+id/nav_cai_dat_dong_bo"
-                android:icon="@android:drawable/ic_menu_manage"
-                android:title="Cấu hình &amp; Đồng bộ" />
-
             <item
                 android:id="@+id/nav_dang_xuat"
                 android:icon="@android:drawable/ic_lock_power_off"
