@@ -4,6 +4,7 @@
     android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/nen_xam_nhat"
     android:fitsSystemWindows="true">
 
     <!-- Khối nội dung chính sẽ bị đẩy sang phải khi kéo drawer -->
@@ -11,42 +12,108 @@
         android:id="@+id/mainContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F5F7F5"
+        android:background="@color/nen_xam_nhat"
         android:orientation="vertical">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="#2E7D32"
+            android:background="@color/xanh_chinh"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
             app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
             app:title="LemonTree Admin"
-            app:titleTextColor="#FFFFFF" />
+            app:titleTextColor="@color/nen_trang" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="12dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- Thẻ nhận diện app đặt suất ăn cho khu công nghiệp -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Chào mừng Admin!"
-                android:textColor="#1B5E20"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:background="@drawable/nen_the_chon"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="App đặt suất ăn khu công nghiệp"
+                    android:textColor="@color/xanh_dam"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvMoTaHeThong"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Quản lý suất ăn, thực đơn và phản ánh nhà máy. Bấm 3 gạch hoặc vuốt mép trái để mở menu."
+                    android:textColor="@color/chu_phu"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Thanh tiêu đề bảng thông báo mới -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvTieuDeThongBao"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Thông báo mới"
+                    android:textColor="@color/xanh_dam"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnLamMoiThongBao"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="@drawable/nut_vien_xanh"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="Làm mới"
+                    android:textAllCaps="false"
+                    android:textColor="@color/xanh_dam"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Danh sách mọi cập nhật / phản ánh mới -->
+            <ListView
+                android:id="@+id/lvThongBaoMoi"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="8dp"
+                android:listSelector="@android:color/transparent"
+                android:paddingBottom="8dp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/tvTrongThongBao"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:background="@drawable/nen_the_trang"
                 android:gravity="center"
-                android:text="Bấm 3 gạch hoặc vuốt mép trái để kéo menu."
-                android:textColor="#555555"
-                android:textSize="15sp" />
+                android:padding="16dp"
+                android:text="Chưa có thông báo mới. Khi có phản ánh hoặc cập nhật mới sẽ hiện tại đây."
+                android:textColor="@color/chu_phu"
+                android:textSize="13.5sp"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 
@@ -56,6 +123,7 @@
         android:layout_width="280dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
+        android:background="@color/nen_trang"
         app:menu="@menu/drawer_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>
