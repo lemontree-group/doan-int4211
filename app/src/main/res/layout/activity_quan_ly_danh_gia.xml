@@ -125,16 +125,13 @@
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <ListView
-            android:id="@+id/lvDanhGia"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvDanhGia"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="8dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="8dp"
-            android:listSelector="@android:color/transparent"
-            android:paddingBottom="8dp" />
+            android:paddingBottom="12dp" />
     </LinearLayout>
 </LinearLayout>
