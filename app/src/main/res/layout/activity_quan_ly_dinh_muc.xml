@@ -57,16 +57,14 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <ListView
-        android:id="@+id/lvDinhMuc"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDinhMuc"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginHorizontal="6dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
         android:clipToPadding="false"
-        android:divider="@android:color/transparent"
-        android:dividerHeight="8dp"
         android:paddingBottom="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -84,8 +82,8 @@
         android:textColor="@color/chu_phu"
         android:textSize="15sp"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/lvDinhMuc"
-        app:layout_constraintEnd_toEndOf="@id/lvDinhMuc"
-        app:layout_constraintStart_toStartOf="@id/lvDinhMuc"
-        app:layout_constraintTop_toTopOf="@id/lvDinhMuc" />
+        app:layout_constraintBottom_toBottomOf="@id/rvDinhMuc"
+        app:layout_constraintEnd_toEndOf="@id/rvDinhMuc"
+        app:layout_constraintStart_toStartOf="@id/rvDinhMuc"
+        app:layout_constraintTop_toTopOf="@id/rvDinhMuc" />
 </androidx.constraintlayout.widget.ConstraintLayout>
