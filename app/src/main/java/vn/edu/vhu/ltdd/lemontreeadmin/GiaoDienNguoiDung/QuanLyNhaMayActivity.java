@@ -29,6 +29,7 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import okhttp3.ResponseBody;
@@ -76,6 +77,17 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         rvNhaMay.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new NhaMayAdapter(danhSachNhaMay);
+        adapter.setOnNhaMayClickListener(new NhaMayAdapter.OnNhaMayClickListener() {
+            @Override
+            public void onClick(NhaMay nhaMay, int position) {
+                hienMenuNhaMay(nhaMay, position);
+            }
+
+            @Override
+            public void onDeleteClick(NhaMay nhaMay, int position) {
+                xacNhanXoaNhaMay(nhaMay, position);
+            }
+        });
         rvNhaMay.setAdapter(adapter);
 
         if (btnQuayLai != null) {
@@ -97,6 +109,54 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         }
 
         taiDanhSachNhaMayTuApi();
+    }
+
+    private void hienMenuNhaMay(NhaMay nm, int position) {
+        if (nm == null) return;
+
+        String ma = !TextUtils.isEmpty(nm.maNhaMayCode) ? nm.maNhaMayCode : "---";
+        String ten = !TextUtils.isEmpty(nm.tenNhaMay) ? nm.tenNhaMay : ("Nhà máy #" + nm.maNhaMay);
+        String diaChi = !TextUtils.isEmpty(nm.diaChi) ? nm.diaChi : "Chưa cập nhật";
+        String sdt = !TextUtils.isEmpty(nm.soDienThoai) ? nm.soDienThoai : "Chưa cập nhật";
+        String gioKhoaSo = !TextUtils.isEmpty(nm.gioKhoaSo) ? nm.gioKhoaSo : "---";
+
+        String[] caInfo = thongTinCaMap.get(nm.maNhaMay);
+        String soCa = caInfo != null ? caInfo[0] : "---";
+        if (caInfo != null && !TextUtils.isEmpty(caInfo[1])) {
+            gioKhoaSo = caInfo[1];
+        }
+
+        Double donGia = donGiaSuatMap.get(nm.maNhaMay);
+        String donGiaText = "---";
+        if (donGia != null) {
+            double giaVal = donGia;
+            donGiaText = (giaVal == Math.rint(giaVal))
+                    ? String.format(Locale.getDefault(), "%,d đ", (long) giaVal)
+                    : String.format(Locale.getDefault(), "%,.2f đ", giaVal);
+        }
+
+        String chiTiet = "ID: " + nm.maNhaMay + "\n"
+                + "Mã nhà máy: " + ma + "\n"
+                + "Tên nhà máy: " + ten + "\n"
+                + "Địa chỉ: " + diaChi + "\n"
+                + "Số điện thoại: " + sdt + "\n"
+                + "Số ca: " + soCa + "\n"
+                + "Giờ khóa sổ: " + gioKhoaSo + "\n"
+                + "Đơn giá suất: " + donGiaText;
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Chi tiết nhà máy")
+                .setMessage(chiTiet)
+                .setPositiveButton("Cập nhật", (d, w) -> showFormDialog(nm, position))
+                .setNegativeButton("Xóa", (d, w) -> xacNhanXoaNhaMay(nm, position))
+                .setNeutralButton("Đóng", null)
+                .create();
+
+        dialog.show();
+        Button btnXoa = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        if (btnXoa != null) {
+            btnXoa.setTextColor(0xFFB91C1C);
+        }
     }
 
     private String layAuthHeader() {
@@ -166,25 +226,58 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
             return new ArrayList<>();
         }
 
-        Type listType = new TypeToken<List<NhaMay>>() {}.getType();
-        try {
-            if (root.isJsonArray()) {
-                return locItemHopLe(gson.fromJson(root, listType));
-            }
-            if (root.isJsonObject()) {
-                JsonObject obj = root.getAsJsonObject();
-                String[] keys = {"data", "factories", "nha_may", "items", "results"};
-                for (String key : keys) {
-                    if (obj.has(key) && obj.get(key).isJsonArray()) {
-                        JsonArray arr = obj.getAsJsonArray(key);
-                        return locItemHopLe(gson.fromJson(arr, listType));
-                    }
+        JsonArray arr = null;
+        if (root.isJsonArray()) {
+            arr = root.getAsJsonArray();
+        } else if (root.isJsonObject()) {
+            JsonObject obj = root.getAsJsonObject();
+            String[] keys = {"data", "factories", "nha_may", "items", "results"};
+            for (String key : keys) {
+                if (obj.has(key) && obj.get(key).isJsonArray()) {
+                    arr = obj.getAsJsonArray(key);
+                    break;
                 }
             }
+        }
+        if (arr == null) return new ArrayList<>();
+
+        dongBoThongTinTuJson(arr);
+
+        Type listType = new TypeToken<List<NhaMay>>() {}.getType();
+        try {
+            return locItemHopLe(gson.fromJson(arr, listType));
         } catch (Exception e) {
             Log.e(TAG_FACTORY, "Lỗi parse JSON nhà máy: " + e.getMessage(), e);
+            return new ArrayList<>();
         }
-        return new ArrayList<>();
+    }
+
+    private void dongBoThongTinTuJson(JsonArray arr) {
+        thongTinCaMap.clear();
+        donGiaSuatMap.clear();
+        for (JsonElement el : arr) {
+            if (!el.isJsonObject()) continue;
+            JsonObject o = el.getAsJsonObject();
+            int id = parseIntSafe(layChuoi(o, "id", "ma_nha_may"), -1);
+            if (id < 0) continue;
+
+            String soCa = layChuoi(o, "so_ca", "shift_count");
+            String gioKhoaSo = chuanHoaGio(layChuoi(o, "gio_khoa_so", "lock_time"));
+            if (!TextUtils.isEmpty(soCa) || !TextUtils.isEmpty(gioKhoaSo)) {
+                thongTinCaMap.put(id, new String[]{
+                        TextUtils.isEmpty(soCa) ? "1" : soCa,
+                        gioKhoaSo
+                });
+            }
+
+            String donGiaStr = layChuoi(o, "don_gia_suat", "unit_price");
+            if (!TextUtils.isEmpty(donGiaStr)) {
+                try {
+                    donGiaSuatMap.put(id, Double.parseDouble(donGiaStr.replace(",", ".")));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
     }
 
     private List<NhaMay> locItemHopLe(List<NhaMay> raw) {
@@ -226,7 +319,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
     }
 
     private void locDanhSach(String query) {
-        String q = query == null ? "" : query.trim().toLowerCase();
+        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         danhSachNhaMay.clear();
 
         for (NhaMay nm : danhSachGoc) {
@@ -236,7 +329,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
             String hay = ((nm.maNhaMayCode != null ? nm.maNhaMayCode : "") + " "
                     + (nm.tenNhaMay != null ? nm.tenNhaMay : "") + " "
                     + (nm.diaChi != null ? nm.diaChi : "") + " "
-                    + caStr).toLowerCase();
+                    + caStr).toLowerCase(Locale.ROOT);
 
             if (q.isEmpty() || hay.contains(q)) {
                 danhSachNhaMay.add(nm);
@@ -289,9 +382,12 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                 }
             }
             Double donGia = donGiaSuatMap.get(existing.maNhaMay);
-            edtDonGia.setText(String.valueOf(donGia != null ? donGia : DON_GIA_MAC_DINH));
+            double giaHienThi = donGia != null ? donGia : DON_GIA_MAC_DINH;
+            edtDonGia.setText(giaHienThi == Math.rint(giaHienThi)
+                    ? String.valueOf((long) giaHienThi)
+                    : String.valueOf(giaHienThi));
         } else {
-            edtSoCa.setText("2");
+            edtSoCa.setText("3");
             edtGioAn.setText("16:00:00");
             edtDonGia.setText("28000");
         }
@@ -330,7 +426,7 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                     double donGia = DON_GIA_MAC_DINH;
                     if (!TextUtils.isEmpty(donGiaStr)) {
                         try {
-                            donGia = Double.parseDouble(donGiaStr);
+                            donGia = Double.parseDouble(donGiaStr.replace(",", "."));
                         } catch (NumberFormatException ignored) {
                         }
                     }
@@ -359,8 +455,18 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
 
     private String chuanHoaGio(String raw) {
         if (TextUtils.isEmpty(raw)) return "16:00:00";
-        if (raw.length() == 5) return raw + ":00";
-        return raw;
+        String s = raw.trim();
+        if (s.matches("^\\d{1,2}:\\d{2}$")) {
+            String[] parts = s.split(":");
+            return String.format(Locale.US, "%02d:%02d:00",
+                    Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+        }
+        if (s.matches("^\\d{1,2}:\\d{2}:\\d{2}$")) {
+            String[] parts = s.split(":");
+            return String.format(Locale.US, "%02d:%02d:%02d",
+                    Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+        }
+        return s;
     }
 
     private Map<String, Object> taoBodyNhaMay(NhaMay nm, int soCa, double donGia) {
@@ -370,7 +476,6 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
         body.put("ten", nm.tenNhaMay != null ? nm.tenNhaMay.trim() : "");
         body.put("dia_chi", nm.diaChi != null ? nm.diaChi.trim() : "");
         body.put("so_ca", safeSoCa);
-        body.put("soCa", safeSoCa);
         body.put("gio_khoa_so", chuanHoaGio(nm.gioKhoaSo));
         body.put("don_gia_suat", donGia);
         return body;
@@ -399,11 +504,10 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                 } else {
                     String err = docErrorBody(response);
                     Log.e(TAG_FACTORY, "POST /api/admin/factories " + response.code() + ": " + err);
-                    Toast.makeText(
-                            QuanLyNhaMayActivity.this,
-                            "Lỗi tạo nhà máy (" + response.code() + "): " + (err.isEmpty() ? "kiểm tra dữ liệu" : err),
-                            Toast.LENGTH_LONG
-                    ).show();
+                    String thongBao = response.code() == 409
+                            ? "Mã nhà máy đã tồn tại, hãy chọn mã khác"
+                            : "Lỗi tạo nhà máy (" + response.code() + "): " + (err.isEmpty() ? "kiểm tra dữ liệu" : err);
+                    Toast.makeText(QuanLyNhaMayActivity.this, thongBao, Toast.LENGTH_LONG).show();
                 }
             }
 
@@ -495,6 +599,24 @@ public class QuanLyNhaMayActivity extends AppCompatActivity {
                 Toast.makeText(QuanLyNhaMayActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private String layChuoi(JsonObject o, String k1, String k2) {
+        if (o.has(k1) && !o.get(k1).isJsonNull() && o.get(k1).isJsonPrimitive()) {
+            return o.get(k1).getAsString().trim();
+        }
+        if (o.has(k2) && !o.get(k2).isJsonNull() && o.get(k2).isJsonPrimitive()) {
+            return o.get(k2).getAsString().trim();
+        }
+        return "";
+    }
+
+    private int parseIntSafe(String s, int macDinh) {
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (Exception e) {
+            return macDinh;
+        }
     }
 
     private String docErrorBody(Response<?> response) {

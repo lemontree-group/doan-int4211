@@ -3,6 +3,7 @@ package vn.edu.vhu.ltdd.lemontreeadmin.Adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -18,6 +19,7 @@ public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayView
 
     public interface OnNhaMayClickListener {
         void onClick(NhaMay nhaMay, int position);
+        void onDeleteClick(NhaMay nhaMay, int position);
     }
 
     private final List<NhaMay> danhSach = new ArrayList<>();
@@ -68,10 +70,29 @@ public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayView
         }
 
         holder.itemView.setOnClickListener(v -> {
-            if (clickListener != null) {
-                clickListener.onClick(nm, holder.getBindingAdapterPosition());
+            int pos = holder.getBindingAdapterPosition();
+            if (clickListener != null && pos != RecyclerView.NO_POSITION) {
+                clickListener.onClick(danhSach.get(pos), pos);
             }
         });
+
+        holder.itemView.setOnLongClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (clickListener != null && pos != RecyclerView.NO_POSITION) {
+                clickListener.onDeleteClick(danhSach.get(pos), pos);
+                return true;
+            }
+            return false;
+        });
+
+        if (holder.btnXoaNhaMay != null) {
+            holder.btnXoaNhaMay.setOnClickListener(v -> {
+                int pos = holder.getBindingAdapterPosition();
+                if (clickListener != null && pos != RecyclerView.NO_POSITION) {
+                    clickListener.onDeleteClick(danhSach.get(pos), pos);
+                }
+            });
+        }
     }
 
     private void ganText(TextView tv, String giaTri, String macDinh) {
@@ -94,6 +115,7 @@ public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayView
 
     static class NhaMayViewHolder extends RecyclerView.ViewHolder {
         TextView tvTenNhaMay, tvMaNhaMay, tvDiaChi, tvSoDienThoai;
+        ImageButton btnXoaNhaMay;
 
         public NhaMayViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -101,6 +123,7 @@ public class NhaMayAdapter extends RecyclerView.Adapter<NhaMayAdapter.NhaMayView
             tvMaNhaMay = itemView.findViewById(R.id.tvMaNhaMay);
             tvDiaChi = itemView.findViewById(R.id.tvDiaChi);
             tvSoDienThoai = itemView.findViewById(R.id.tvSoDienThoai);
+            btnXoaNhaMay = itemView.findViewById(R.id.btnXoaNhaMay);
         }
     }
 }
