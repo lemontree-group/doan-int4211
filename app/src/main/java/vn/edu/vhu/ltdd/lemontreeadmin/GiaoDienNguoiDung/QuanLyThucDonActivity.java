@@ -767,6 +767,7 @@ public class QuanLyThucDonActivity extends AppCompatActivity {
                     body.put("loai_suat", "THUONG");
                     body.put("gioi_han_suat", gioiHanVal);
                     body.put("da_khoa", cbKhoa.isChecked());
+                    body.put("cac_mon", thuongList);
                     body.put("mon_an_ids", monIds);
                     body.put("dishes", monIds);
                     body.put("mon_an", thuongList);
