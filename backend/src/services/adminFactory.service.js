@@ -11,12 +11,22 @@ const isValidId = (id) =>
     Number.isSafeInteger(Number(id)) &&
     Number(id) > 0;
 
-const validateFactoryData = (data) => {
+const validateFactoryData = (data, defaults = {}) => {
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
         throw createError('Dữ liệu nhà máy không hợp lệ', 400);
     }
 
-    const { ma_nha_may, ten, dia_chi, don_gia_suat } = data;
+    const ma_nha_may =
+        data.ma_nha_may_code ??
+        data.ma_nha_may ??
+        defaults.ma_nha_may;
+    const ten = data.ten ?? data.ten_nha_may ?? defaults.ten;
+    const dia_chi = data.dia_chi ?? defaults.dia_chi;
+    const so_ca = data.so_ca ?? data.soCa ?? defaults.so_ca ?? 3;
+    const don_gia_suat =
+        data.don_gia_suat ??
+        defaults.don_gia_suat ??
+        28000;
 
     if (
         typeof ma_nha_may !== 'string' ||
@@ -42,6 +52,18 @@ const validateFactoryData = (data) => {
         throw createError('Địa chỉ không hợp lệ', 400);
     }
 
+    const soCa = Number(so_ca);
+
+    if (
+        (typeof so_ca !== 'number' && typeof so_ca !== 'string') ||
+        String(so_ca).trim() === '' ||
+        !/^\d+$/.test(String(so_ca)) ||
+        !Number.isSafeInteger(soCa) ||
+        soCa < 1
+    ) {
+        throw createError('Số ca phải là số nguyên lớn hơn 0', 400);
+    }
+
     const donGia = Number(don_gia_suat);
 
     if (
@@ -57,6 +79,7 @@ const validateFactoryData = (data) => {
         ma_nha_may: ma_nha_may.trim(),
         ten: ten.trim(),
         dia_chi: dia_chi?.trim() || null,
+        so_ca: soCa,
         don_gia_suat: donGia
     };
 };
@@ -66,6 +89,7 @@ const FACTORY_FIELDS = `
     ma_nha_may,
     ten,
     dia_chi,
+    so_ca,
     gio_khoa_so,
     don_gia_suat
 `;
@@ -111,15 +135,17 @@ const createFactory = async (data) => {
                 ma_nha_may,
                 ten,
                 dia_chi,
+                so_ca,
                 gio_khoa_so,
                 don_gia_suat
             )
-            VALUES ($1, $2, $3, TIME '16:00:00', $4)
+            VALUES ($1, $2, $3, $4, TIME '16:00:00', $5)
             RETURNING ${FACTORY_FIELDS}`,
             [
                 factory.ma_nha_may,
                 factory.ten,
                 factory.dia_chi,
+                factory.so_ca,
                 factory.don_gia_suat
             ]
         );
@@ -140,7 +166,8 @@ const updateFactory = async (id, data) => {
         throw createError('ID nhà máy không hợp lệ', 400);
     }
 
-    const factory = validateFactoryData(data);
+    const current = await getFactoryById(id);
+    const factory = validateFactoryData(data, current);
 
     try {
         const result = await db.query(
@@ -148,14 +175,16 @@ const updateFactory = async (id, data) => {
              SET ma_nha_may = $1,
                  ten = $2,
                  dia_chi = $3,
+                 so_ca = $4,
                  gio_khoa_so = TIME '16:00:00',
-                 don_gia_suat = $4
-             WHERE id = $5
+                 don_gia_suat = $5
+             WHERE id = $6
              RETURNING ${FACTORY_FIELDS}`,
             [
                 factory.ma_nha_may,
                 factory.ten,
                 factory.dia_chi,
+                factory.so_ca,
                 factory.don_gia_suat,
                 Number(id)
             ]

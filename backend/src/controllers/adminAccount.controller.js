@@ -87,10 +87,28 @@ const resetPassword = async (req, res, next) => {
     }
 };
 
+const deleteAccount = async (req, res, next) => {
+    try {
+        const data = await accountService.deleteAccount(
+            req.params.id,
+            req.user
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Xóa tài khoản căn tin thành công',
+            data
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     getAccounts,
     getAccountById,
     createAccount,
     updateAccount,
-    resetPassword
+    resetPassword,
+    deleteAccount
 };

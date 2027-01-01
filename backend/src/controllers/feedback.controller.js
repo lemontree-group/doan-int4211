@@ -187,7 +187,9 @@ const updateFeedbackStatus = async (req, res) => {
             });
         }
 
-        const trangThai = req.body?.trang_thai_xu_ly;
+        const trangThai =
+            req.body?.trang_thai_xu_ly ??
+            req.body?.trang_thai;
 
         if (!VALID_STATUSES.includes(trangThai)) {
             return res.status(400).json({

@@ -62,11 +62,13 @@ const getFactoryScope = (user) => {
 
 // Kiểm tra dữ liệu món trong yêu cầu tạo thực đơn.
 const validateMenuData = (data) => {
+    const ngay = data?.ngay ?? data?.ngay_ap_dung;
+
     if (
         !data ||
         typeof data !== 'object' ||
         Array.isArray(data) ||
-        !isValidDate(data.ngay)
+        !isValidDate(ngay)
     ) {
         throw createError('Ngày thực đơn không hợp lệ', 400);
     }
@@ -294,6 +296,7 @@ const createMenu = async (data, user) => {
     validateMenuData(data);
 
     const factoryScope = getFactoryScope(user);
+    const ngay = data.ngay ?? data.ngay_ap_dung;
 
     const nhaMayId = factoryScope ??
         (isValidId(data.nha_may_id)
@@ -326,7 +329,7 @@ const createMenu = async (data, user) => {
                 VALUES ($1, $2, $3, $4, $5)
                 RETURNING id AS thuc_don_ngay_id`,
                 [
-                    data.ngay,
+                    ngay,
                     nhaMayId,
                     Number(item.mon_an_id),
                     item.gioi_han_suat ?? null,
@@ -341,7 +344,7 @@ const createMenu = async (data, user) => {
 
         return {
             nha_may_id: nhaMayId,
-            ngay: data.ngay,
+            ngay,
             cac_mon: inserted
         };
     } catch (error) {

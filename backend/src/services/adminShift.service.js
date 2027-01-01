@@ -19,7 +19,7 @@ const isValidId = value =>
     Number.isSafeInteger(Number(value)) &&
     Number(value) > 0;
 
-const validateShift = ({ so_ca, gio_bat_dau, gio_ket_thuc }) => {
+const validateShift = (data) => {
     if (
         !data ||
         typeof data !== 'object' ||
@@ -27,6 +27,9 @@ const validateShift = ({ so_ca, gio_bat_dau, gio_ket_thuc }) => {
     ) {
         throw createError('Dữ liệu ca ăn không hợp lệ');
     }
+
+    const { so_ca, gio_bat_dau, gio_ket_thuc } = data;
+
     if (
         (
             typeof so_ca !== 'number' &&
@@ -43,6 +46,8 @@ const validateShift = ({ so_ca, gio_bat_dau, gio_ket_thuc }) => {
     const timeRegex = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
     if (
+        typeof gio_bat_dau !== 'string' ||
+        typeof gio_ket_thuc !== 'string' ||
         !timeRegex.test(gio_bat_dau) ||
         !timeRegex.test(gio_ket_thuc)
     ) {
@@ -131,9 +136,8 @@ const getShiftById = async (id, user) => {
 
 // Tạo ca ăn.
 const createShift = async (data, user) => {
-    const factoryId = getFactoryScope(user, data.nha_may_id);
-
     validateShift(data);
+    const factoryId = getFactoryScope(user, data.nha_may_id);
 
     try {
         const result = await db.query(
@@ -153,8 +157,6 @@ const createShift = async (data, user) => {
     } catch (error) {
         handleDatabaseError(error);
     }
-    
-    return result.rows[0];
 };
 
 // Cập nhật ca ăn.
@@ -185,8 +187,6 @@ const updateShift = async (id, data, user) => {
     } catch (error) {
         handleDatabaseError(error);
     }
-
-    return result.rows[0];
 };
 
 // Xóa ca ăn.

@@ -280,9 +280,9 @@ const resetPassword = async (id, password, actor) => {
     }
 
     if (
-        typeof mat_khau !== 'string' ||
-        mat_khau.length < 8 ||
-        Buffer.byteLength(mat_khau, 'utf8') > 72
+        typeof password !== 'string' ||
+        password.length < 8 ||
+        Buffer.byteLength(password, 'utf8') > 72
     ) {
         throw createError('Mật khẩu phải có ít nhất 8 ký tự và không vượt quá 72 byte', 400);
     }
@@ -307,10 +307,34 @@ const resetPassword = async (id, password, actor) => {
     return result.rows[0];
 };
 
+// Xóa tài khoản căn tin trong phạm vi nhà máy được phân quyền.
+const deleteAccount = async (id, actor) => {
+    if (!isValidId(id)) {
+        throw createError('ID tài khoản không hợp lệ', 400);
+    }
+
+    const current = await getAccountById(id, actor);
+    const result = await db.query(
+        `DELETE FROM public.tai_khoan
+         WHERE id = $1
+           AND vai_tro = 'NHAN_VIEN_CAN_TIN'
+           AND nha_may_id = $2
+         RETURNING id, ten_dang_nhap, ho_ten, vai_tro, nha_may_id`,
+        [Number(id), current.nha_may_id]
+    );
+
+    if (!result.rows.length) {
+        throw createError('Không thể xóa tài khoản căn tin', 409);
+    }
+
+    return result.rows[0];
+};
+
 module.exports = {
     getAccounts,
     getAccountById,
     createAccount,
     updateAccount,
-    resetPassword
+    resetPassword,
+    deleteAccount
 };

@@ -29,4 +29,7 @@ router.get('/:id', accountController.getAccountById);
 // Cập nhật họ tên hoặc khóa/mở tài khoản.
 router.put('/:id', accountController.updateAccount);
 
+// Xóa tài khoản căn tin.
+router.delete('/:id', accountController.deleteAccount);
+
 module.exports = router;

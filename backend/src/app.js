@@ -67,6 +67,7 @@ app.use('/api/admin/norms', adminNormRoutes);
 
 
 
+
 // Xử lý đường dẫn không tồn tại
 // API báo cáo và tổng hợp nguyên liệu
 app.use('/api/reports', reportRoutes);

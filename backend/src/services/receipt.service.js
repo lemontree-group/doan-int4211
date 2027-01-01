@@ -74,8 +74,10 @@ const getReceipt = async (client, registrationId, nhaMayId, lock = false) => {
          JOIN public.mon_an ma
              ON ma.id = td.mon_an_id
          WHERE ct.dang_ky_suat_id = $1
+            AND td.nha_may_id = $2
+            AND td.ngay = $3
          ORDER BY td.id`,
-        [registrationId]
+        [registrationId, nhaMayId, receipt.ngay]
     );
 
     receipt.mon_an = detailsResult.rows;
@@ -277,15 +279,18 @@ const adjustReceipt = async (
             `SET LOCAL app.receipt_adjustment = 'on'`
         );
 
-        await client.query(
+        const updateResult = await client.query(
             `UPDATE public.dang_ky_suat
-             SET trang_thai = 'DANG_KY',
-                 da_nhan_luc = NULL
-             WHERE id = $1
-               AND trang_thai = 'DA_NHAN'`,
+     SET trang_thai = 'DANG_KY',
+         da_nhan_luc = NULL
+     WHERE id = $1
+       AND trang_thai = 'DA_NHAN'`,
             [registrationId]
         );
 
+        if (updateResult.rowCount !== 1) {
+            throw createError('Không thể điều chỉnh phiếu, vui lòng tải lại dữ liệu', 409);
+        }
         await insertReceiptHistory(client, {
             registrationId,
             action: 'DIEU_CHINH_XAC_NHAN',

@@ -31,4 +31,10 @@ router.patch(
     feedbackController.updateFeedbackStatus
 );
 
+router.put(
+    '/:id/status',
+    requireStaff,
+    feedbackController.updateFeedbackStatus
+);
+
 module.exports = router;
