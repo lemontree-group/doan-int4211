@@ -1,8 +1,7 @@
-
 import 'package:flutter/material.dart';
 
 import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_navigation_screen.dart';
 import 'services/auth_service.dart';
 
 void main() {
@@ -20,9 +19,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blue,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         scaffoldBackgroundColor: Colors.white,
       ),
       home: const SessionGate(),
@@ -65,9 +62,7 @@ class _SessionGateState extends State<SessionGate> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
@@ -79,11 +74,7 @@ class _SessionGateState extends State<SessionGate> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.wifi_off,
-                      size: 60,
-                      color: Colors.grey,
-                    ),
+                    const Icon(Icons.wifi_off, size: 60, color: Colors.grey),
                     const SizedBox(height: 16),
                     const Text(
                       'Không thể kiểm tra phiên đăng nhập.',
@@ -106,7 +97,7 @@ class _SessionGateState extends State<SessionGate> {
         final user = snapshot.data;
 
         if (user != null) {
-          return HomeScreen(user: user);
+          return MainNavigationScreen(user: user);
         }
 
         return const LoginScreen();
