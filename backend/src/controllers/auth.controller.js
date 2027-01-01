@@ -44,7 +44,39 @@ const loginStaff = async (req, res, next) => {
     }
 };
 
+const changeWorkerPassword = async (req, res, next) => {
+    try {
+        const matKhauCu =
+            req.body?.mat_khau_cu ??
+            req.body?.matKhauCu ??
+            req.body?.mat_khau_hien_tai ??
+            req.body?.matKhauHienTai ??
+            req.body?.currentPassword;
+        const matKhauMoi =
+            req.body?.mat_khau_moi ??
+            req.body?.matKhauMoi ??
+            req.body?.newPassword ??
+            req.body?.password;
+
+        const data = await authService.changeWorkerPassword({
+            congNhanId: req.user.cong_nhan_id,
+            nhaMayId: req.user.nha_may_id,
+            matKhauCu,
+            matKhauMoi
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: 'Đổi mật khẩu thành công',
+            data
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     loginWorker,
-    loginStaff
+    loginStaff,
+    changeWorkerPassword
 };

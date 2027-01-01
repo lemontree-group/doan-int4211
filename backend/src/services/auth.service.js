@@ -2,6 +2,17 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
+const createError = (message, statusCode = 400) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+};
+
+const isValidPositiveId = (value) =>
+    /^\d+$/.test(String(value)) &&
+    Number.isSafeInteger(Number(value)) &&
+    Number(value) > 0;
+
 // Đăng nhập công nhân
 const loginWorker = async ({ maCongNhan, maNhaMay, matKhau }) => {
     if (
@@ -222,8 +233,86 @@ const loginStaff = async ({ tenDangNhap, matKhau }) => {
     };
 };
 
+// Công nhân tự đổi mật khẩu bằng tài khoản đã đăng nhập.
+const changeWorkerPassword = async (input) => {
+    const {
+        congNhanId,
+        nhaMayId,
+        matKhauCu,
+        matKhauMoi
+    } = input;
+
+    if (!isValidPositiveId(congNhanId) || !isValidPositiveId(nhaMayId)) {
+        throw createError('Thông tin công nhân không hợp lệ', 403);
+    }
+
+    if (
+        typeof matKhauCu !== 'string' ||
+        !matKhauCu
+    ) {
+        throw createError('Vui lòng nhập mật khẩu hiện tại', 400);
+    }
+
+    if (
+        typeof matKhauMoi !== 'string' ||
+        matKhauMoi.length < 8 ||
+        Buffer.byteLength(matKhauMoi, 'utf8') > 72
+    ) {
+        throw createError(
+            'Mật khẩu mới phải có ít nhất 8 ký tự và không vượt quá 72 byte',
+            400
+        );
+    }
+
+    if (matKhauCu === matKhauMoi) {
+        throw createError('Mật khẩu mới phải khác mật khẩu hiện tại', 400);
+    }
+
+    const { rows } = await db.query(
+        `SELECT id, nha_may_id, mat_khau_hash
+         FROM public.cong_nhan
+         WHERE id = $1
+           AND nha_may_id = $2
+         LIMIT 1`,
+        [Number(congNhanId), Number(nhaMayId)]
+    );
+
+    const account = rows[0];
+    if (!account || !account.mat_khau_hash) {
+        throw createError('Không tìm thấy tài khoản công nhân', 404);
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+        matKhauCu,
+        account.mat_khau_hash
+    );
+
+    if (!isPasswordValid) {
+        throw createError('Mật khẩu hiện tại không chính xác', 401);
+    }
+
+    const passwordHash = await bcrypt.hash(matKhauMoi, 12);
+    const result = await db.query(
+        `UPDATE public.cong_nhan
+         SET mat_khau_hash = $1
+         WHERE id = $2
+           AND nha_may_id = $3
+         RETURNING id, nha_may_id`,
+        [passwordHash, Number(congNhanId), Number(nhaMayId)]
+    );
+
+    if (!result.rows.length) {
+        throw createError('Không thể đổi mật khẩu công nhân', 409);
+    }
+
+    return {
+        id: result.rows[0].id,
+        nha_may_id: result.rows[0].nha_may_id
+    };
+};
 
 module.exports = {
     loginWorker,
-    loginStaff
+    loginStaff,
+    changeWorkerPassword
 };
