@@ -12,6 +12,14 @@ class RegistrationScreen extends StatefulWidget {
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
+  // Màu thương hiệu Lemon Tree.
+  static const Color _primary = Color(0xFF16845B);
+  static const Color _darkGreen = Color(0xFF105C40);
+  static const Color _lightGreen = Color(0xFFEAF7F0);
+  static const Color _textColor = Color(0xFF203D30);
+  static const Color _borderColor = Color(0xFFE1EBE5);
+  static const Color _background = Color(0xFFF5FAF7);
+  static const Color _secondaryText = Color(0xFF65776D);
   final RegistrationService _registrationService = RegistrationService();
   final ReviewService _reviewService = ReviewService();
   final ScrollController _scrollController = ScrollController();
@@ -177,7 +185,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     switch (value?.toString()) {
       case 'DANG_KY':
       case 'DA_DANG_KY':
-        return Colors.green;
+        return _primary;
       case 'DA_HUY':
         return Colors.red;
       case 'DA_NHAN':
@@ -208,13 +216,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               const Icon(
                 Icons.restaurant_menu,
                 size: 19,
-                color: Colors.blueGrey,
+                color: _secondaryText,
               ),
               const SizedBox(width: 10),
               const Text(
                 'Danh sách món',
                 style: TextStyle(
-                  color: Colors.black54,
+                  color: _secondaryText,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -258,7 +266,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: type == 'CHAY'
-                                ? Colors.green.withValues(alpha: 0.12)
+                                ? _lightGreen
                                 : Colors.orange.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -267,7 +275,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             style: TextStyle(
                               fontSize: 11,
                               color: type == 'CHAY'
-                                  ? Colors.green.shade700
+                                  ? _primary
                                   : Colors.orange.shade800,
                               fontWeight: FontWeight.w600,
                             ),
@@ -425,7 +433,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             scaffoldMessenger.showSnackBar(
                               const SnackBar(
                                 content: Text('Gửi đánh giá thành công!'),
-                                backgroundColor: Colors.green,
+                                backgroundColor: _primary,
                               ),
                             );
                           } catch (error) {
@@ -550,9 +558,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final canCancel = status == 'DANG_KY' || status == 'DA_DANG_KY';
 
     return Card(
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
       margin: const EdgeInsets.only(bottom: 14),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: _borderColor),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -760,14 +773,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 });
                 _scrollToTop();
               },
-              selectedColor: Colors.green.withValues(alpha: 0.18),
+              selectedColor: _lightGreen,
               labelStyle: TextStyle(
-                color: selected ? Colors.green.shade800 : Colors.black87,
+                color: selected ? _darkGreen : _textColor,
                 fontWeight: selected ? FontWeight.bold : FontWeight.normal,
               ),
-              side: BorderSide(
-                color: selected ? Colors.green : Colors.grey.shade300,
-              ),
+              side: BorderSide(color: selected ? _primary : _borderColor),
             ),
           );
         }).toList(),
@@ -846,7 +857,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Hủy đăng ký thành công'),
-          backgroundColor: Colors.green,
+          backgroundColor: _primary,
         ),
       );
 
@@ -886,10 +897,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final filteredRegistrations = _filteredRegistrations;
 
     return Scaffold(
+      backgroundColor: _background,
       appBar: AppBar(
         title: const Text('Đăng ký của tôi'),
-        backgroundColor: Colors.blue,
+        backgroundColor: _primary,
         foregroundColor: Colors.white,
+        elevation: 0,
         actions: [
           IconButton(
             onPressed: _isLoading ? null : _loadRegistrations,

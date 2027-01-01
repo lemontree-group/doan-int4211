@@ -21,6 +21,48 @@ class _MenuScreenState extends State<MenuScreen> {
   final MenuService _menuService = MenuService();
   final RegistrationService _registrationService = RegistrationService();
 
+  // Ảnh món ăn tạm thời trong khi chờ cập nhật anh_url trên Database.
+  static const String _dishImageBaseUrl =
+      'https://rhebkcmkpekmphktihvr.supabase.co/storage/v1/object/public/dish-images/Untitled%20folder/';
+
+  static const Map<String, String> _mealImageUrls = {
+    'Bánh canh giò heo': '${_dishImageBaseUrl}Banh%20canh%20gio%20heo.png',
+    'Bún chả chay': '${_dishImageBaseUrl}Bun%20cha%20chay.png',
+    'Bún riêu cua đồng': '${_dishImageBaseUrl}Bun%20rieu%20cua%20dong.png',
+    'Bún thịt nướng chả giò':
+        '${_dishImageBaseUrl}Bun%20thit%20nuong%20cha%20gio.png',
+    'Cháo nấm hạt sen': '${_dishImageBaseUrl}Chao%20nam%20hat%20sen.png',
+    'Cơm ba rọi quay giòn bì':
+        '${_dishImageBaseUrl}Com%20ba%20roi%20quay%20gion%20bi.png',
+    'Cơm bì chả ram': '${_dishImageBaseUrl}Com%20bi%20cha%20ram.png',
+    'Cơm bò lúc lắc': '${_dishImageBaseUrl}Com%20bo%20luc%20lac.png',
+    'Cơm cá chiên giòn': '${_dishImageBaseUrl}Com%20ca%20chien%20gion.png',
+    'Cơm cá thu sốt cà': '${_dishImageBaseUrl}Com%20ca%20thu%20sot%20ca.png',
+    'Cơm cà tím om đậu hủ':
+        '${_dishImageBaseUrl}Com%20ca%20tim%20om%20dau%20hu.png',
+    'Cơm cánh gà chiên nước mắm':
+        '${_dishImageBaseUrl}Com%20canh%20ga%20chien%20nuoc%20mam.png',
+    'Cơm chả lụa kho nấm đông cô':
+        '${_dishImageBaseUrl}Com%20cha%20lua%20kho%20nam%20dong%20co.png',
+    'Cơm đậu hủ kho': '${_dishImageBaseUrl}Com%20dau%20hu%20kho.png',
+    'Cơm gà xối mỡ': '${_dishImageBaseUrl}Com%20ga%20xoi%20mo.png',
+    'Cơm nấm đùi gà kho tiêu':
+        '${_dishImageBaseUrl}Com%20nam%20dui%20ga%20kho%20tieu.png',
+    'Cơm sườn non rim mặn ngọt':
+        '${_dishImageBaseUrl}Com%20suon%20non%20rim%20man%20ngot.png',
+    'Cơm thịt kho trứng cút':
+        '${_dishImageBaseUrl}Com%20thit%20kho%20trung%20cut.png',
+    'Hủ tiếu bò kho': '${_dishImageBaseUrl}Hu%20tieu%20bo%20kho.png',
+    'Hủ tiếu chay thập cẩm':
+        '${_dishImageBaseUrl}Hu%20tieu%20chay%20thap%20cam.png',
+    'Mì Quảng gà ta': '${_dishImageBaseUrl}Mi%20Quang%20ga%20ta.png',
+    'Mì xào giòn hải sản':
+        '${_dishImageBaseUrl}Mi%20xao%20gion%20hai%20san.png',
+    'Miến gà xé': '${_dishImageBaseUrl}Mien%20ga%20xe.png',
+    'Nui xào bò bằm': '${_dishImageBaseUrl}Nui%20xao%20bo%20bam.png',
+    'Phở bò tái': '${_dishImageBaseUrl}Pho%20bo%20tai.png',
+  };
+
   // Lưu các món được chọn riêng theo từng ngày.
   final Map<String, Set<int>> _selectedMealIdsByDate = {};
 
@@ -347,10 +389,16 @@ class _MenuScreenState extends State<MenuScreen> {
   // ============================================================
 
   Widget _buildMealCard(Map<String, dynamic> meal, {required String dayKey}) {
-    final imageUrl = meal['anh_url']?.toString() ?? '';
-    final mealId = int.tryParse(meal['thuc_don_ngay_id']?.toString() ?? '');
-    final isLocked = meal['da_khoa'] == true;
+    final mealName = meal['ten_mon']?.toString().trim() ?? '';
+    final apiImageUrl = meal['anh_url']?.toString().trim() ?? '';
 
+    final imageUrl = apiImageUrl.isNotEmpty
+        ? apiImageUrl
+        : (_mealImageUrls[mealName] ?? '');
+
+    final mealId = int.tryParse(meal['thuc_don_ngay_id']?.toString() ?? '');
+
+    final isLocked = meal['da_khoa'] == true;
     final selectedIds = _selectedMealIdsByDate.putIfAbsent(
       dayKey,
       () => <int>{},

@@ -105,77 +105,186 @@ class AccountScreen extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(10),
+        child: Column(
+          children: [
+            // PHẦN ĐẦU CỐ ĐỊNH
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 12, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Hướng dẫn sử dụng',
+                          style: TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            color: _darkGreen,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Quay lại Tài khoản',
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close, color: _darkGreen),
+                      ),
+                    ],
+                  ),
+                  const Text(
+                    'Hướng dẫn các chức năng dành cho công nhân '
+                    'khi sử dụng ứng dụng đặt suất ăn.',
+                    style: TextStyle(color: Colors.grey, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+
+            // PHẦN NỘI DUNG CÓ THỂ CUỘN
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildGuideItem(
+                      Icons.login,
+                      '1. Đăng nhập',
+                      'Nhập mã công nhân, mã nhà máy và mật khẩu '
+                          'để đăng nhập. Ứng dụng sẽ lưu phiên đăng nhập '
+                          'để Bạn không phải đăng nhập lại mỗi lần mở ứng dụng.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.restaurant_menu,
+                      '2. Xem thực đơn',
+                      'Mở mục Thực đơn để xem các món ăn theo ngày. '
+                          'Bạn có thể chuyển ngày, xem hình ảnh món ăn, '
+                          'phân biệt suất thường và suất chay, đồng thời '
+                          'chú ý các thông tin cảnh báo dị ứng nếu có.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.check_circle_outline,
+                      '3. Đăng ký suất ăn',
+                      'Chọn ngày ăn và lựa chọn một hoặc nhiều món '
+                          'trong thực đơn. Kiểm tra lại danh sách món đã chọn '
+                          'trước khi xác nhận đăng ký. Mỗi ngày ăn có một phiếu đăng ký.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.edit_note,
+                      '4. Cập nhật món ăn',
+                      'Trong mục Đăng ký, chọn phiếu cần cập nhật '
+                          'để thay đổi danh sách món ăn khi còn thời hạn '
+                          'và đáp ứng điều kiện nghiệp vụ. '
+                          'Thời điểm cập nhật món gần nhất sẽ được ghi nhận '
+                          'riêng, không làm thay đổi thời điểm đăng ký ban đầu.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.cancel_outlined,
+                      '5. Hủy và hoàn tác đăng ký',
+                      'Bạn có thể hủy phiếu khi hệ thống còn cho phép. '
+                          'Nếu thao tác hủy vẫn còn thời gian hoàn tác, '
+                          'chọn Hoàn tác để khôi phục chính phiếu vừa hủy. '
+                          'Phiếu được khôi phục giữ nguyên mã phiếu và lịch sử đăng ký.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.receipt_long_outlined,
+                      '6. Theo dõi phiếu đăng ký',
+                      'Mở mục Đăng ký để xem danh sách phiếu và lọc theo trạng thái. '
+                          'Chọn một phiếu để xem mã đăng ký, ngày ăn, nhà máy, '
+                          'danh sách món, trạng thái, thời gian đăng ký, '
+                          'thời gian cập nhật, thời gian hủy hoặc nhận suất ăn '
+                          'và lịch sử thay đổi.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.qr_code_2,
+                      '7. Nhận suất ăn bằng mã QR',
+                      'Mở chi tiết phiếu đăng ký để hiển thị mã QR. '
+                          'Đưa mã QR cho nhân viên căn tin khi nhận suất ăn '
+                          'để nhân viên xác nhận. Bạn nên kiểm tra trạng thái '
+                          'phiếu trước khi đến nhận suất ăn.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.star_outline,
+                      '8. Đánh giá suất ăn',
+                      'Sau khi phiếu được xác nhận đã nhận suất ăn, '
+                          'Bạn có thể gửi đánh giá từ 1 đến 5 sao '
+                          'và nhập nhận xét về chất lượng bữa ăn.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.feedback_outlined,
+                      '9. Gửi phản ánh',
+                      'Chọn Gửi phản ánh trong mục Tài khoản để '
+                          'gửi ý kiến hoặc báo cáo vấn đề liên quan đến suất ăn. '
+                          'Bạn cần nhập nội dung và chọn mức độ phản ánh '
+                          'phù hợp trước khi gửi.',
+                    ),
+
+                    _buildGuideItem(
+                      Icons.person_outline,
+                      '10. Quản lý tài khoản',
+                      'Trong mục Tài khoản, Bạn có thể xem thông tin '
+                          'công nhân, nhà máy, mã nhà máy, ca làm việc, '
+                          'xem hướng dẫn sử dụng, thông tin ứng dụng '
+                          'và đăng xuất khi không còn sử dụng.',
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    // LƯU Ý VỀ THỜI HẠN ĐĂNG KÝ
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF7F0),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.info_outline, color: _primary, size: 20),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Lưu ý: Thời hạn đăng ký được khóa lúc 16:00 '
+                              'theo giờ Việt Nam, trước ngày ăn 2 ngày. '
+                              'Bạn nên hoàn tất đăng ký hoặc cập nhật món '
+                              'trước thời hạn này. Các thao tác còn phụ thuộc '
+                              'vào trạng thái phiếu và điều kiện của hệ thống.',
+                              style: TextStyle(
+                                color: _darkGreen,
+                                fontSize: 13,
+                                height: 1.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 22),
-              const Text(
-                'Hướng dẫn sử dụng',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: _darkGreen,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Các thao tác cơ bản dành cho công nhân.',
-                style: TextStyle(color: Colors.grey),
-              ),
-              const SizedBox(height: 20),
-              _buildGuideItem(
-                Icons.restaurant_menu,
-                '1. Xem thực đơn',
-                'Mở mục Thực đơn để xem các món ăn theo ngày, '
-                    'bao gồm thực đơn thường và thực đơn chay.',
-              ),
-              _buildGuideItem(
-                Icons.check_circle_outline,
-                '2. Đăng ký suất ăn',
-                'Chọn món ăn mong muốn và thực hiện đăng ký '
-                    'trước thời hạn khóa đăng ký.',
-              ),
-              _buildGuideItem(
-                Icons.receipt_long_outlined,
-                '3. Quản lý đăng ký',
-                'Mở mục Đăng ký để xem các phiếu, lọc theo trạng thái, '
-                    'xem chi tiết hoặc hủy phiếu khi còn được phép.',
-              ),
-              _buildGuideItem(
-                Icons.qr_code_2,
-                '4. Nhận suất ăn',
-                'Mở chi tiết phiếu đăng ký để hiển thị mã QR. '
-                    'Đưa mã QR cho nhân viên căn tin xác nhận khi nhận suất ăn.',
-              ),
-              _buildGuideItem(
-                Icons.person_outline,
-                '5. Quản lý tài khoản',
-                'Xem thông tin công nhân, nhà máy, ca làm việc '
-                    'và đăng xuất khi không còn sử dụng ứng dụng.',
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Lưu ý: Hãy kiểm tra trạng thái phiếu đăng ký '
-                'trước khi đến nhận suất ăn.',
-                style: TextStyle(
-                  color: _darkGreen,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

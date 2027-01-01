@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -14,11 +15,34 @@ class RegistrationDetailScreen extends StatefulWidget {
 }
 
 class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
+  // Bảng màu thương hiệu Lemon Tree.
+  static const Color _primary = Color(0xFF16845B);
+  static const Color _darkGreen = Color(0xFF105C40);
+  static const Color _lightGreen = Color(0xFFEAF7F0);
+  static const Color _background = Color(0xFFF5FAF7);
+  static const Color _textColor = Color(0xFF203D30);
+  static const Color _secondaryText = Color(0xFF65776D);
+  static const Color _borderColor = Color(0xFFE1EBE5);
+
   final RegistrationService _registrationService = RegistrationService();
 
   Map<String, dynamic>? _registration;
   bool _isLoading = true;
   String? _errorMessage;
+
+  Widget _buildStyledCard({required Widget child}) {
+    return Card(
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      elevation: 1,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: _borderColor),
+      ),
+      child: child,
+    );
+  }
 
   @override
   void initState() {
@@ -86,7 +110,6 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
   String _status(dynamic value) {
     switch (value?.toString()) {
       case 'DANG_KY':
-        return 'Đang đăng ký';
       case 'DA_DANG_KY':
         return 'Đang đăng ký';
       case 'DA_HUY':
@@ -102,7 +125,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
     switch (value?.toString()) {
       case 'DANG_KY':
       case 'DA_DANG_KY':
-        return Colors.green;
+        return _primary;
       case 'DA_HUY':
         return Colors.red;
       case 'DA_NHAN':
@@ -168,11 +191,17 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Icon(icon, color: Colors.blue),
+          Icon(icon, color: _primary),
           const SizedBox(width: 8),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: _darkGreen,
+              ),
+            ),
           ),
         ],
       ),
@@ -187,14 +216,20 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
         children: [
           SizedBox(
             width: 135,
-            child: Text(label, style: const TextStyle(color: Colors.black54)),
+            child: Text(
+              label,
+              style: const TextStyle(color: _secondaryText),
+            ),
           ),
           Expanded(
             child: Text(
               value?.toString().trim().isNotEmpty == true
                   ? value.toString()
                   : 'Chưa có thông tin',
-              style: const TextStyle(fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+                color: _textColor,
+              ),
             ),
           ),
         ],
@@ -211,7 +246,10 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
         children: [
           const SizedBox(
             width: 135,
-            child: Text('Trạng thái', style: TextStyle(color: Colors.black54)),
+            child: Text(
+              'Trạng thái',
+              style: TextStyle(color: _secondaryText),
+            ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -232,9 +270,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
   Widget _buildQrCard(Map<String, dynamic> item) {
     final qrCode = item['ma_qr']?.toString();
 
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    return _buildStyledCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -244,7 +280,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.blue,
+                color: _darkGreen,
               ),
             ),
             const SizedBox(height: 12),
@@ -263,7 +299,10 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
             else
               const Padding(
                 padding: EdgeInsets.all(30),
-                child: Text('Phiếu chưa có mã QR'),
+                child: Text(
+                  'Phiếu chưa có mã QR',
+                  style: TextStyle(color: _secondaryText),
+                ),
               ),
             const SizedBox(height: 12),
             SelectableText(
@@ -273,13 +312,14 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
                 letterSpacing: 1,
+                color: _textColor,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
               'Đưa mã QR này cho nhân viên căn tin để xác nhận nhận suất ăn.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: _secondaryText),
             ),
           ],
         ),
@@ -293,7 +333,10 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
         : <dynamic>[];
 
     if (meals.isEmpty) {
-      return const Text('Chưa có thông tin món ăn.');
+      return const Text(
+        'Chưa có thông tin món ăn.',
+        style: TextStyle(color: _secondaryText),
+      );
     }
 
     return Column(
@@ -307,17 +350,29 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
         return ListTile(
           contentPadding: EdgeInsets.zero,
           leading: CircleAvatar(
-            backgroundColor: Colors.blue.withValues(alpha: 0.1),
-            child: Text('${entry.key + 1}'),
+            backgroundColor: _lightGreen,
+            child: Text(
+              '${entry.key + 1}',
+              style: const TextStyle(
+                color: _primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           title: Text(
             meal['ten_mon']?.toString() ?? 'Chưa có tên món',
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: _textColor,
+            ),
           ),
-          subtitle: Text(_mealType(type)),
+          subtitle: Text(
+            _mealType(type),
+            style: const TextStyle(color: _secondaryText),
+          ),
           trailing: Icon(
             type == 'CHAY' ? Icons.eco : Icons.restaurant,
-            color: type == 'CHAY' ? Colors.green : Colors.orange,
+            color: type == 'CHAY' ? _primary : Colors.orange,
           ),
         );
       }).toList(),
@@ -330,7 +385,10 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
         : <dynamic>[];
 
     if (history.isEmpty) {
-      return const Text('Chưa có lịch sử thay đổi.');
+      return const Text(
+        'Chưa có lịch sử thay đổi.',
+        style: TextStyle(color: _secondaryText),
+      );
     }
 
     return Column(
@@ -352,7 +410,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 3),
-                child: Icon(Icons.history, color: Colors.blue, size: 20),
+                child: Icon(Icons.history, color: _primary, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -364,13 +422,14 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
+                        color: _textColor,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _formatDateTime(record['thoi_diem']),
                       style: const TextStyle(
-                        color: Colors.black54,
+                        color: _secondaryText,
                         fontSize: 14,
                       ),
                     ),
@@ -382,10 +441,13 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
                           oldStatus == null
                               ? 'Trạng thái: ${_status(newStatus)}'
                               : newStatus == null
-                              ? 'Trạng thái: ${_status(oldStatus)}'
-                              : 'Trạng thái: ${_status(oldStatus)}'
-                                    ' → ${_status(newStatus)}',
-                          style: const TextStyle(fontSize: 14),
+                                  ? 'Trạng thái: ${_status(oldStatus)}'
+                                  : 'Trạng thái: ${_status(oldStatus)}'
+                                      ' → ${_status(newStatus)}',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: _textColor,
+                          ),
                         ),
                       ),
                     if (performer != null && performer.isNotEmpty)
@@ -393,7 +455,10 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           'Người thực hiện: ${_performerLabel(performer)}',
-                          style: const TextStyle(fontSize: 14),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: _textColor,
+                          ),
                         ),
                       ),
                     if (note != null && note.isNotEmpty)
@@ -401,7 +466,10 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           'Ghi chú: $note',
-                          style: const TextStyle(fontSize: 14),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: _textColor,
+                          ),
                         ),
                       ),
                   ],
@@ -418,6 +486,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
     final status = item['trang_thai'];
 
     return RefreshIndicator(
+      color: _primary,
       onRefresh: _loadDetail,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -425,7 +494,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
         children: [
           _buildQrCard(item),
           const SizedBox(height: 16),
-          Card(
+          _buildStyledCard(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -442,7 +511,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Card(
+          _buildStyledCard(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -455,7 +524,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Card(
+          _buildStyledCard(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -490,7 +559,7 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Card(
+          _buildStyledCard(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -510,10 +579,12 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _background,
       appBar: AppBar(
         title: const Text('Chi tiết đăng ký'),
-        backgroundColor: Colors.blue,
+        backgroundColor: _primary,
         foregroundColor: Colors.white,
+        elevation: 0,
         actions: [
           IconButton(
             onPressed: _isLoading ? null : _loadDetail,
@@ -523,34 +594,49 @@ class _RegistrationDetailScreenState extends State<RegistrationDetailScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _errorMessage != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      color: Colors.red,
-                      size: 48,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(_errorMessage!, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: _loadDetail,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Thử lại'),
-                    ),
-                  ],
-                ),
-              ),
+          ? const Center(
+              child: CircularProgressIndicator(color: _primary),
             )
-          : _registration == null
-          ? const Center(child: Text('Không có dữ liệu đăng ký.'))
-          : _buildContent(_registration!),
+          : _errorMessage != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: Colors.red,
+                          size: 48,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: _textColor),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: _loadDetail,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Thử lại'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primary,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : _registration == null
+                  ? const Center(
+                      child: Text(
+                        'Không có dữ liệu đăng ký.',
+                        style: TextStyle(color: _secondaryText),
+                      ),
+                    )
+                  : _buildContent(_registration!),
     );
   }
 }
