@@ -840,10 +840,102 @@ const cancelRegistration = async (
     });
 };
 
+// 6. Hoàn tác hủy đăng ký.
+const restoreRegistration = async (
+    registrationId,
+    congNhanId,
+    nhaMayId
+) => {
+    return withTransaction(async client => {
+        await lockWorker(client, congNhanId, nhaMayId);
+
+        const identityResult = await client.query(
+            `SELECT ngay
+             FROM public.dang_ky_suat
+             WHERE id = $1
+               AND cong_nhan_id = $2`,
+            [registrationId, congNhanId]
+        );
+
+        if (identityResult.rows.length === 0) {
+            throw createError('Không tìm thấy đăng ký suất ăn', 404);
+        }
+
+        const oldDetails = await getSnapshot(client, registrationId);
+
+        if (oldDetails.length === 0) {
+            throw createError('Phiếu không có chi tiết món ăn');
+        }
+
+        const menuIds = oldDetails.map(
+            item => Number(item.thuc_don_ngay_id)
+        );
+
+        await lockMealMenus(client, menuIds);
+
+        const parentResult = await client.query(
+            `SELECT
+                id,
+                trang_thai,
+                TO_CHAR(ngay, 'YYYY-MM-DD') AS ngay
+             FROM public.dang_ky_suat
+             WHERE id = $1
+               AND cong_nhan_id = $2
+             FOR UPDATE`,
+            [registrationId, congNhanId]
+        );
+
+        if (parentResult.rows.length === 0) {
+            throw createError('Không tìm thấy đăng ký suất ăn', 404);
+        }
+
+        const parent = parentResult.rows[0];
+
+        if (parent.trang_thai !== 'DA_HUY') {
+            throw createError(
+                'Chỉ có thể hoàn tác phiếu đang ở trạng thái DA_HUY',
+                409
+            );
+        }
+
+        await validateMenus(
+            client,
+            menuIds,
+            nhaMayId,
+            parent.ngay,
+            registrationId
+        );
+
+        await client.query(
+            `UPDATE public.dang_ky_suat
+             SET trang_thai = 'DANG_KY'
+             WHERE id = $1`,
+            [registrationId]
+        );
+
+        await insertHistory(client, {
+            registrationId,
+            action: 'HOAN_TAC_HUY',
+            oldStatus: 'DA_HUY',
+            newStatus: 'DANG_KY',
+            oldDetails,
+            newDetails: oldDetails,
+            workerId: congNhanId
+        });
+
+        return getRegistrationData(
+            client,
+            registrationId,
+            congNhanId
+        );
+    });
+};
+
 module.exports = {
     createRegistration,
     updateRegistrationItems,
     getRegistrations,
     getRegistrationById,
-    cancelRegistration
+    cancelRegistration,
+    restoreRegistration
 };

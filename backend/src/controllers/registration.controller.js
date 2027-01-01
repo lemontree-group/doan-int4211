@@ -193,10 +193,43 @@ const cancelRegistration = async (req, res, next) => {
     }
 };
 
+// POST /api/registrations/:id/restore
+const restoreRegistration = async (req, res, next) => {
+    try {
+        const context = getWorkerContext(req, res);
+        if (!context) return;
+
+        const { id } = req.params;
+
+        if (!isValidId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Mã đăng ký không hợp lệ'
+            });
+        }
+
+        const registration =
+            await registrationService.restoreRegistration(
+                Number(id),
+                context.congNhanId,
+                context.nhaMayId
+            );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Hoàn tác hủy đăng ký suất ăn thành công',
+            data: registration
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createRegistration,
     updateRegistrationItems,
     getRegistrations,
     getRegistrationById,
-    cancelRegistration
+    cancelRegistration,
+    restoreRegistration
 };

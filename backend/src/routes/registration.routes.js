@@ -28,4 +28,7 @@ router.put('/:id/items', registrationController.updateRegistrationItems);
 // Hủy đăng ký
 router.delete('/:id', registrationController.cancelRegistration);
 
+// Hoàn tác hủy đăng ký
+router.post('/:id/restore', registrationController.restoreRegistration);
+
 module.exports = router;
