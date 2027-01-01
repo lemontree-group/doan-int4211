@@ -157,7 +157,6 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
     private void capNhatNhanNhaMay() {
         if (btnChonNhaMay != null) {
             FactoryOption opt = timNhaMay(nhaMayIdHienTai);
-            // Hiển thị mã + tên nhà máy ngay trên nút chọn nhà máy
             btnChonNhaMay.setText(opt.ma + " • " + opt.ten);
         }
     }
@@ -228,7 +227,7 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
                 this,
                 AlertDialog.THEME_HOLO_LIGHT,
                 (view, hourOfDay, minuteOfHour) -> {
-                    String formatted = String.format(Locale.getDefault(), "%02d:%02d:00", hourOfDay, minuteOfHour);
+                    String formatted = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minuteOfHour);
                     targetField.setText(formatted);
                 },
                 hour,
@@ -269,8 +268,8 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
 
                     String nhaMayId = layChuoi(obj, "nha_may_id", "factory_id", nhaMayIdHienTai);
                     String soCa = layChuoi(obj, "so_ca", "shift_number", "");
-                    String batDau = layChuoi(obj, "gio_bat_dau", "start_time", "");
-                    String ketThuc = layChuoi(obj, "gio_ket_thuc", "end_time", "");
+                    String batDau = chuanHoaGio(layChuoi(obj, "gio_bat_dau", "start_time", ""), false);
+                    String ketThuc = chuanHoaGio(layChuoi(obj, "gio_ket_thuc", "end_time", ""), false);
                     hienThiCaAn.add("NM #" + nhaMayId + " • Ca " + soCa + ": " + batDau + " - " + ketThuc);
                 }
                 adapter.notifyDataSetChanged();
@@ -300,7 +299,7 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
         box.addView(edtNhaMayId);
 
         EditText edtSoCa = new EditText(this);
-        edtSoCa.setHint("Số ca (so_ca, VD: 1)");
+        edtSoCa.setHint("Số ca (so_ca, VD: 6)");
         edtSoCa.setInputType(InputType.TYPE_CLASS_NUMBER);
         box.addView(edtSoCa);
 
@@ -308,16 +307,16 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
         edtBatDau.setHint("Bấm để kéo giờ bắt đầu");
         edtBatDau.setFocusable(false);
         edtBatDau.setClickable(true);
-        edtBatDau.setText("11:00:00");
-        edtBatDau.setOnClickListener(v -> moDongHoKeoSo(edtBatDau, 11, 0));
+        edtBatDau.setText("20:00");
+        edtBatDau.setOnClickListener(v -> moDongHoKeoSo(edtBatDau, 20, 0));
         box.addView(edtBatDau);
 
         EditText edtKetThuc = new EditText(this);
         edtKetThuc.setHint("Bấm để kéo giờ kết thúc");
         edtKetThuc.setFocusable(false);
         edtKetThuc.setClickable(true);
-        edtKetThuc.setText("11:45:00");
-        edtKetThuc.setOnClickListener(v -> moDongHoKeoSo(edtKetThuc, 11, 45));
+        edtKetThuc.setText("20:45");
+        edtKetThuc.setOnClickListener(v -> moDongHoKeoSo(edtKetThuc, 20, 45));
         box.addView(edtKetThuc);
 
         new AlertDialog.Builder(this)
@@ -331,8 +330,8 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
                     }
                     String nmStr = selectedNhaMayId[0];
                     String caStr = edtSoCa.getText().toString().trim();
-                    String bd = chuanHoaGio(edtBatDau.getText().toString().trim());
-                    String kt = chuanHoaGio(edtKetThuc.getText().toString().trim());
+                    String bd = chuanHoaGio(edtBatDau.getText().toString().trim(), false);
+                    String kt = chuanHoaGio(edtKetThuc.getText().toString().trim(), false);
 
                     if (nmStr.isEmpty() || caStr.isEmpty() || bd.isEmpty() || kt.isEmpty()) {
                         Toast.makeText(this, "Nhập đủ mã nhà máy, số ca và khung giờ", Toast.LENGTH_SHORT).show();
@@ -365,8 +364,12 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
                                 Toast.makeText(QuanLyCaAnActivity.this, "Đã thêm ca ăn", Toast.LENGTH_SHORT).show();
                                 taiDanhSachCaAn();
                             } else {
-                                Log.e(TAG, "POST /api/admin/shifts " + response.code() + " " + docErrorBody(response));
-                                Toast.makeText(QuanLyCaAnActivity.this, "Lỗi: " + response.code(), Toast.LENGTH_SHORT).show();
+                                String err = docErrorBody(response);
+                                Log.e(TAG, "POST /api/admin/shifts " + response.code() + " " + err);
+                                String msg = response.code() == 409
+                                        ? "Ca ăn hoặc khung giờ đã bị trùng"
+                                        : "Lỗi: " + response.code();
+                                Toast.makeText(QuanLyCaAnActivity.this, msg, Toast.LENGTH_SHORT).show();
                             }
                         }
 
@@ -385,8 +388,8 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
         String id = layChuoi(item, "id", "", "");
         String nhaMayId = layChuoi(item, "nha_may_id", "factory_id", nhaMayIdHienTai);
         String soCa = layChuoi(item, "so_ca", "shift_number", "");
-        String batDau = layChuoi(item, "gio_bat_dau", "start_time", "");
-        String ketThuc = layChuoi(item, "gio_ket_thuc", "end_time", "");
+        String batDau = chuanHoaGio(layChuoi(item, "gio_bat_dau", "start_time", ""), false);
+        String ketThuc = chuanHoaGio(layChuoi(item, "gio_ket_thuc", "end_time", ""), false);
 
         new AlertDialog.Builder(this)
                 .setTitle("NM #" + nhaMayId + " - Ca " + soCa)
@@ -430,16 +433,16 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
         edtBatDau.setHint("Bấm để kéo giờ bắt đầu");
         edtBatDau.setFocusable(false);
         edtBatDau.setClickable(true);
-        edtBatDau.setText(bdCu);
-        edtBatDau.setOnClickListener(v -> moDongHoKeoSo(edtBatDau, 11, 0));
+        edtBatDau.setText(chuanHoaGio(bdCu, false));
+        edtBatDau.setOnClickListener(v -> moDongHoKeoSo(edtBatDau, 20, 0));
         box.addView(edtBatDau);
 
         EditText edtKetThuc = new EditText(this);
         edtKetThuc.setHint("Bấm để kéo giờ kết thúc");
         edtKetThuc.setFocusable(false);
         edtKetThuc.setClickable(true);
-        edtKetThuc.setText(ktCu);
-        edtKetThuc.setOnClickListener(v -> moDongHoKeoSo(edtKetThuc, 11, 45));
+        edtKetThuc.setText(chuanHoaGio(ktCu, false));
+        edtKetThuc.setOnClickListener(v -> moDongHoKeoSo(edtKetThuc, 20, 45));
         box.addView(edtKetThuc);
 
         new AlertDialog.Builder(this)
@@ -453,8 +456,8 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
                     }
                     String nmStr = selectedNhaMayId[0];
                     String caStr = edtSoCa.getText().toString().trim();
-                    String bd = chuanHoaGio(edtBatDau.getText().toString().trim());
-                    String kt = chuanHoaGio(edtKetThuc.getText().toString().trim());
+                    String bd = chuanHoaGio(edtBatDau.getText().toString().trim(), false);
+                    String kt = chuanHoaGio(edtKetThuc.getText().toString().trim(), false);
 
                     int nhaMayId;
                     int soCa;
@@ -482,8 +485,12 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
                                 Toast.makeText(QuanLyCaAnActivity.this, "Đã cập nhật ca ăn", Toast.LENGTH_SHORT).show();
                                 taiDanhSachCaAn();
                             } else {
-                                Log.e(TAG, "PUT /api/admin/shifts " + response.code() + " " + docErrorBody(response));
-                                Toast.makeText(QuanLyCaAnActivity.this, "Lỗi: " + response.code(), Toast.LENGTH_SHORT).show();
+                                String err = docErrorBody(response);
+                                Log.e(TAG, "PUT /api/admin/shifts " + response.code() + " " + err);
+                                String msg = response.code() == 409
+                                        ? "Ca ăn hoặc khung giờ đã bị trùng"
+                                        : "Lỗi: " + response.code();
+                                Toast.makeText(QuanLyCaAnActivity.this, msg, Toast.LENGTH_SHORT).show();
                             }
                         }
 
@@ -524,18 +531,31 @@ public class QuanLyCaAnActivity extends AppCompatActivity {
         });
     }
 
-    private String chuanHoaGio(String raw) {
+    private String chuanHoaGio(String raw, boolean coGiay) {
         if (TextUtils.isEmpty(raw)) return "";
-        if (raw.length() == 5) return raw + ":00";
-        return raw;
+        String s = raw.trim();
+        if (s.matches("^\\d{2}:\\d{2}$")) {
+            return coGiay ? s + ":00" : s;
+        }
+        if (s.matches("^\\d{2}:\\d{2}:\\d{2}$")) {
+            return coGiay ? s : s.substring(0, 5);
+        }
+        return s;
     }
 
     private JsonArray tachMang(JsonElement root) {
-        if (root != null && root.isJsonArray()) return root.getAsJsonArray();
-        if (root != null && root.isJsonObject()) {
+        if (root == null || root.isJsonNull()) return new JsonArray();
+        if (root.isJsonArray()) return root.getAsJsonArray();
+        if (root.isJsonObject()) {
             JsonObject obj = root.getAsJsonObject();
             for (String k : new String[]{"data", "shifts", "ca_an", "factories", "nha_may", "items", "results"}) {
-                if (obj.has(k) && obj.get(k).isJsonArray()) return obj.getAsJsonArray(k);
+                if (!obj.has(k) || obj.get(k).isJsonNull()) continue;
+                JsonElement el = obj.get(k);
+                if (el.isJsonArray()) return el.getAsJsonArray();
+                if (el.isJsonObject()) {
+                    JsonArray inner = tachMang(el);
+                    if (!inner.isEmpty()) return inner;
+                }
             }
         }
         return new JsonArray();
