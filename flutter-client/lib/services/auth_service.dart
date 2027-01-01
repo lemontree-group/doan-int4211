@@ -1,60 +1,98 @@
-
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/api_config.dart';
+import 'api_client.dart';
 
 class AuthService {
-  // Đăng nhập bằng tài khoản công nhân
+  AuthService({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
+
+  final ApiClient _apiClient;
+
+  // Đăng nhập bằng tài khoản công nhân.
   Future<Map<String, dynamic>> loginWorker({
     required String maCongNhan,
     required String maNhaMay,
     required String matKhau,
   }) async {
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.workerLogin}',
-    );
+    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.workerLogin}');
 
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'maCongNhan': maCongNhan.trim(),
-        'maNhaMay': maNhaMay.trim(),
-        'matKhau': matKhau,
-      }),
-    );
+    final normalizedMaNhaMay = maNhaMay.trim().toUpperCase();
+    final normalizedMaCongNhan = maCongNhan.trim().toUpperCase();
 
-    final data = jsonDecode(response.body);
+    final maCongNhanApi =
+        normalizedMaCongNhan.startsWith('$normalizedMaNhaMay-')
+        ? normalizedMaCongNhan
+        : '$normalizedMaNhaMay-$normalizedMaCongNhan';
 
-    if (response.statusCode == 200 && data['success'] == true) {
-      final token = data['data']['token'];
-      final user = data['data']['user'];
+    try {
+      final data = await _apiClient.request(
+        method: 'POST',
+        uri: uri,
+        body: {
+          'maCongNhan': maCongNhanApi,
+          'maNhaMay': normalizedMaNhaMay,
+          'matKhau': matKhau,
+        },
+        timeout: const Duration(seconds: 15),
+      );
+
+      if (data['success'] != true || data['data'] is! Map) {
+        throw Exception(
+          data['message'] ?? 'Dữ liệu đăng nhập từ máy chủ không hợp lệ.',
+        );
+      }
+
+      final responseData = Map<String, dynamic>.from(data['data']);
+      final token = responseData['token'];
+      final responseUser = responseData['user'];
+
+      if (token is! String || token.isEmpty || responseUser is! Map) {
+        throw Exception('Dữ liệu đăng nhập từ máy chủ không hợp lệ.');
+      }
+
+      final user = Map<String, dynamic>.from(responseUser);
 
       final prefs = await SharedPreferences.getInstance();
 
       await prefs.setString('token', token);
       await prefs.setString('user', jsonEncode(user));
 
-      return user;
-    }
+      debugPrint('LOGIN: Đăng nhập thành công.');
 
-    throw Exception(
-      data['message'] ?? 'Đăng nhập thất bại. Vui lòng thử lại.',
-    );
+      return user;
+    } on ApiException catch (error) {
+      final retryAfter = error.retryAfter;
+
+      if (error.statusCode == 429 &&
+          retryAfter != null &&
+          retryAfter.inSeconds > 0) {
+        throw Exception(
+          'Máy chủ đang giới hạn số lượng yêu cầu. '
+          'Bạn vui lòng thử lại sau ${retryAfter.inSeconds} giây.',
+        );
+      }
+
+      if (error.statusCode == 429) {
+        throw Exception(
+          'Máy chủ đang giới hạn số lượng yêu cầu. '
+          'Bạn vui lòng chờ một lúc rồi thử lại.',
+        );
+      }
+
+      rethrow;
+    }
   }
 
-  // Lấy JWT Token đã lưu
+  // Lấy JWT Token đã lưu.
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('token');
   }
 
-  // Lấy thông tin công nhân đã lưu
+  // Lấy thông tin công nhân đã lưu.
   Future<Map<String, dynamic>?> getUser() async {
     final prefs = await SharedPreferences.getInstance();
     final userJson = prefs.getString('user');
@@ -63,54 +101,82 @@ class AuthService {
       return null;
     }
 
-    return jsonDecode(userJson) as Map<String, dynamic>;
-  }
+    try {
+      final decoded = jsonDecode(userJson);
 
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
 
-  // Kiểm tra và khôi phục phiên đăng nhập
-  Future<Map<String, dynamic>?> restoreSession() async {
-    final token = await getToken();
-
-    if (token == null || token.isEmpty) {
+      return null;
+    } on FormatException {
       return null;
     }
+  }
 
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.currentUser}',
-    );
+  // Kiểm tra và khôi phục phiên đăng nhập.
+  Future<Map<String, dynamic>?> restoreSession() async {
+    try {
+      final token = await getToken();
 
-    final response = await http.get(
-      uri,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
+      if (token == null || token.isEmpty) {
+        debugPrint('RESTORE SESSION: Không tìm thấy token.');
+        return null;
+      }
 
-    final data = jsonDecode(response.body);
+      final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.currentUser}');
 
-    if (response.statusCode == 200 && data['success'] == true) {
-      final user = await getUser();
+      final data = await _apiClient.request(
+        method: 'GET',
+        uri: uri,
+        headers: {'Authorization': 'Bearer $token'},
+        timeout: const Duration(seconds: 15),
+      );
 
-      if (user == null) {
+      if (data['success'] == true) {
+        final user = await getUser();
+
+        if (user != null) {
+          debugPrint('RESTORE USER KEYS: ${user.keys.toList()}');
+        }
+
+        if (user == null) {
+          debugPrint(
+            'RESTORE SESSION: Thông tin người dùng đã lưu không hợp lệ.',
+          );
+
+          await logout();
+          return null;
+        }
+
+        debugPrint('RESTORE SESSION: Khôi phục phiên thành công.');
+
+        return user;
+      }
+
+      throw Exception(data['message'] ?? 'Không thể xác thực phiên đăng nhập.');
+    } on ApiException catch (error, stackTrace) {
+      debugPrint('RESTORE SESSION ERROR: $error');
+
+      // Chỉ xóa phiên khi server xác nhận token không hợp lệ.
+      if (error.statusCode == 401) {
+        debugPrint('RESTORE SESSION: Token không hợp lệ hoặc đã hết hạn.');
+
         await logout();
         return null;
       }
 
-      return user;
+      // Các lỗi khác không làm mất phiên đăng nhập.
+      debugPrint('RESTORE SESSION STACK: $stackTrace');
+      rethrow;
+    } catch (error, stackTrace) {
+      debugPrint('RESTORE SESSION ERROR: $error');
+      debugPrint('RESTORE SESSION STACK: $stackTrace');
+      rethrow;
     }
-
-    if (response.statusCode == 401 || response.statusCode == 403) {
-      await logout();
-      return null;
-    }
-
-    throw Exception(
-      data['message'] ?? 'Không thể xác thực phiên đăng nhập.',
-    );
   }
 
-  // Đăng xuất
+  // Đăng xuất.
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
 
