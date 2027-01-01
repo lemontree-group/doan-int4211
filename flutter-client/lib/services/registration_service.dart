@@ -1,101 +1,185 @@
-import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
 
+import 'api_client.dart';
 import 'auth_service.dart';
 import '../utils/api_config.dart';
 
 class RegistrationService {
-  final AuthService _authService = AuthService();
+  RegistrationService({
+    AuthService? authService,
+    ApiClient? apiClient,
+  })  : _authService = authService ?? AuthService(),
+        _apiClient = apiClient ?? ApiClient();
 
-  // Lấy token đăng nhập
+  final AuthService _authService;
+  final ApiClient _apiClient;
+
+  // Lấy token đăng nhập.
   Future<String> _getToken() async {
     final token = await _authService.getToken();
 
     if (token == null || token.isEmpty) {
-      throw Exception('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+      throw Exception(
+        'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      );
     }
 
     return token;
   }
 
-  // Tạo headers dùng chung
+  // Tạo headers dùng chung.
   Future<Map<String, String>> _getHeaders() async {
     final token = await _getToken();
 
     return {
-      'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
     };
   }
 
-  // Đăng ký suất ăn
-  Future<Map<String, dynamic>> createRegistration({
-    required int maMenu,
-    required String loaiSuat,
+  // Gửi request và kiểm tra phản hồi nghiệp vụ.
+  Future<Map<String, dynamic>> _sendRequest({
+    required String method,
+    required Uri uri,
+    Map<String, dynamic>? body,
   }) async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.registration}');
-
-    final response = await http.post(
-      uri,
+    final data = await _apiClient.request(
+      method: method,
+      uri: uri,
       headers: await _getHeaders(),
-      body: jsonEncode({'ma_menu': maMenu, 'loai_suat': loaiSuat}),
+      body: body,
+      timeout: const Duration(seconds: 20),
     );
 
-    return _handleResponse(response);
-  }
-
-  // Lấy danh sách đăng ký
-  Future<List<Map<String, dynamic>>> getRegistrations() async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.registration}');
-
-    final response = await http.get(uri, headers: await _getHeaders());
-
-    final result = _handleResponse(response);
-    final registrations = result['data'] as List<dynamic>;
-
-    return registrations
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-  }
-
-  // Xem chi tiết đăng ký
-  Future<Map<String, dynamic>> getRegistrationById(int id) async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.registration}/$id');
-
-    final response = await http.get(uri, headers: await _getHeaders());
-
-    return _handleResponse(response);
-  }
-
-  // Hủy đăng ký
-  Future<Map<String, dynamic>> cancelRegistration(int id) async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.registration}/$id');
-
-    final response = await http.delete(uri, headers: await _getHeaders());
-
-    return _handleResponse(response);
-  }
-
-  // Xử lý phản hồi chung
-  Map<String, dynamic> _handleResponse(http.Response response) {
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300 &&
-        data['success'] == true) {
-      return Map<String, dynamic>.from(data);
-    }
-
-    if (response.statusCode == 401 || response.statusCode == 403) {
+    if (data['success'] != true) {
       throw Exception(
         data['message'] ??
-            'Phiên đăng nhập không hợp lệ hoặc bạn không có quyền thực hiện.',
+            'Không thể thực hiện yêu cầu đăng ký suất ăn.',
       );
     }
 
-    throw Exception(
-      data['message'] ?? 'Không thể thực hiện yêu cầu đăng ký suất ăn.',
+    return data;
+  }
+
+  // Đăng ký nhiều món ăn trong cùng một ngày.
+  Future<Map<String, dynamic>> createRegistration({
+    required List<int> thucDonNgayIds,
+  }) async {
+    if (thucDonNgayIds.isEmpty) {
+      throw Exception('Vui lòng chọn ít nhất một món ăn.');
+    }
+
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.registration}',
+    );
+
+    return _sendRequest(
+      method: 'POST',
+      uri: uri,
+      body: {
+        'thuc_don_ngay_ids': thucDonNgayIds,
+      },
+    );
+  }
+
+  // Thay đổi danh sách món đã đăng ký.
+  Future<Map<String, dynamic>> updateRegistrationItems({
+    required int registrationId,
+    required List<int> thucDonNgayIds,
+  }) async {
+    if (thucDonNgayIds.isEmpty) {
+      throw Exception('Vui lòng chọn ít nhất một món ăn.');
+    }
+
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.registration}/$registrationId/items',
+    );
+
+    return _sendRequest(
+      method: 'PUT',
+      uri: uri,
+      body: {
+        'thuc_don_ngay_ids': thucDonNgayIds,
+      },
+    );
+  }
+
+  // Lấy danh sách đăng ký.
+  Future<List<Map<String, dynamic>>> getRegistrations() async {
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.registration}',
+    );
+
+    final result = await _sendRequest(
+      method: 'GET',
+      uri: uri,
+    );
+
+    final rawRegistrations = result['data'];
+
+    if (rawRegistrations is! List) {
+      throw Exception(
+        'Dữ liệu danh sách đăng ký từ máy chủ không hợp lệ.',
+      );
+    }
+
+    final registrations = <Map<String, dynamic>>[];
+
+    for (final item in rawRegistrations) {
+      if (item is! Map) {
+        throw Exception(
+          'Một mục trong danh sách đăng ký không hợp lệ.',
+        );
+      }
+
+      final registration = Map<String, dynamic>.from(item);
+      final meals = registration['cac_mon'];
+
+      final mealIds = meals is List
+          ? meals.map((meal) {
+              if (meal is Map) {
+                return meal['thuc_don_ngay_id'];
+              }
+
+              return null;
+            }).toList()
+          : <dynamic>[];
+
+      debugPrint(
+        '[REGISTRATION ITEM] '
+        'id=${registration['id']} | '
+        'date=${registration['ngay_ap_dung']} | '
+        'status=${registration['trang_thai']} | '
+        'mealIds=$mealIds',
+      );
+
+      registrations.add(registration);
+    }
+
+    return registrations;
+  }
+
+  // Xem chi tiết đăng ký.
+  Future<Map<String, dynamic>> getRegistrationById(int id) async {
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.registration}/$id',
+    );
+
+    return _sendRequest(
+      method: 'GET',
+      uri: uri,
+    );
+  }
+
+  // Hủy đăng ký.
+  Future<Map<String, dynamic>> cancelRegistration(int id) async {
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.registration}/$id',
+    );
+
+    return _sendRequest(
+      method: 'DELETE',
+      uri: uri,
     );
   }
 }
