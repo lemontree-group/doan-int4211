@@ -15,6 +15,7 @@ const adminNormRoutes = require('./routes/adminNorm.routes');
 const reportRoutes = require('./routes/report.routes');
 const feedbackRoutes = require('./routes/feedback.routes');
 const reviewRoutes = require('./routes/review.routes');
+const notificationRoutes = require('./routes/notification.routes');
 
 
 
@@ -76,6 +77,9 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/reviews', reviewRoutes);
 
 app.use('/api/feedback', feedbackRoutes);
+// API thông báo dùng chung cho công nhân và app quản trị
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/thong-bao', notificationRoutes);
 
 app.use(notFound);
 
