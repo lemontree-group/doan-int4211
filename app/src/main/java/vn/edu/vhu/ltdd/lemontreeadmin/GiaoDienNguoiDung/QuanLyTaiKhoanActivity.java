@@ -7,6 +7,7 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
@@ -418,9 +419,22 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
         btnReset.setLayoutParams(lpReset);
         layout.addView(btnReset);
 
+        Button btnXoaTaiKhoan = new Button(this);
+        btnXoaTaiKhoan.setText("Xóa tài khoản");
+        btnXoaTaiKhoan.setAllCaps(false);
+        btnXoaTaiKhoan.setTextColor(0xFFB91C1C);
+        LinearLayout.LayoutParams lpXoa = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpXoa.topMargin = (int) (8 * getResources().getDisplayMetrics().density);
+        btnXoaTaiKhoan.setLayoutParams(lpXoa);
+        layout.addView(btnXoaTaiKhoan);
+
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.addView(layout);
+
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Chi tiết nhân viên")
-                .setView(layout)
+                .setView(scrollView)
                 .setPositiveButton("Đóng", null)
                 .create();
 
@@ -431,7 +445,72 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
             showDatLaiMatKhauDialog(item);
         });
 
+        btnXoaTaiKhoan.setOnClickListener(v -> {
+            dialog.dismiss();
+            xacNhanXoaTaiKhoan(item);
+        });
+
         dialog.show();
+    }
+
+    private void xacNhanXoaTaiKhoan(TaiKhoanItem item) {
+        if (item == null) return;
+        if (TextUtils.isEmpty(item.id)) {
+            Toast.makeText(this, "Không xác định được ID tài khoản", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String tenHienThi = !TextUtils.isEmpty(item.hoTen)
+                ? item.hoTen
+                : (!TextUtils.isEmpty(item.tenDangNhap) ? item.tenDangNhap : ("#" + item.id));
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Xác nhận xóa tài khoản")
+                .setMessage("Bạn có chắc chắn muốn xóa tài khoản \"" + tenHienThi + "\" không?")
+                .setPositiveButton("Xóa", (d, w) -> guiYeuCauXoaTaiKhoan(item))
+                .setNegativeButton("Hủy", null)
+                .create();
+
+        dialog.show();
+        Button btnPos = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (btnPos != null) {
+            btnPos.setTextColor(0xFFB91C1C);
+        }
+    }
+
+    private void guiYeuCauXoaTaiKhoan(TaiKhoanItem item) {
+        String authHeader = layAuthHeader();
+        if (TextUtils.isEmpty(authHeader)) {
+            Toast.makeText(this, "Chưa có token đăng nhập", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+        giaoDienApi.xoaTaiKhoan(authHeader, item.id).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                if (progressBar != null) progressBar.setVisibility(View.GONE);
+                if (response.isSuccessful()) {
+                    danhSachGoc.remove(item);
+                    apDungLocVaSapXep();
+                    Toast.makeText(QuanLyTaiKhoanActivity.this, "Đã xóa tài khoản", Toast.LENGTH_SHORT).show();
+                } else {
+                    String err = docErrorBody(response);
+                    Log.e(TAG, "DELETE /api/admin/accounts/" + item.id + " " + response.code() + ": " + err);
+                    String thongBao = response.code() == 409
+                            ? "Không thể xóa tài khoản đang có dữ liệu liên quan"
+                            : "Xóa tài khoản thất bại (" + response.code() + ")";
+                    Toast.makeText(QuanLyTaiKhoanActivity.this, thongBao, Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                if (progressBar != null) progressBar.setVisibility(View.GONE);
+                Log.e(TAG, "DELETE /api/admin/accounts/" + item.id + " failure", t);
+                Toast.makeText(QuanLyTaiKhoanActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private TextView taoDongThongTin(String nhan, String giaTri) {
@@ -733,23 +812,17 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
                         body.put("nha_may_id", selectedNhaMayId[0]);
                     }
 
-                    Log.d(TAG, "POST /api/admin/accounts body=" + body);
                     if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
                     giaoDienApi.taoTaiKhoan(authHeader, body).enqueue(new Callback<ResponseBody>() {
                         @Override
                         public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
                             if (progressBar != null) progressBar.setVisibility(View.GONE);
                             if (response.isSuccessful()) {
-                                Toast.makeText(QuanLyTaiKhoanActivity.this, "Đã tạo tài khoản căn tin", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(QuanLyTaiKhoanActivity.this, "Đã tạo tài khoản", Toast.LENGTH_SHORT).show();
                                 taiDanhSachTaiKhoan();
                             } else {
-                                String err = docErrorBody(response);
-                                Log.e(TAG, "POST /api/admin/accounts " + response.code() + ": " + err);
-                                Toast.makeText(
-                                        QuanLyTaiKhoanActivity.this,
-                                        "Lỗi tạo tài khoản (" + response.code() + "): " + (err.isEmpty() ? "kiểm tra dữ liệu" : err),
-                                        Toast.LENGTH_LONG
-                                ).show();
+                                Log.e(TAG, "POST /api/admin/accounts " + response.code() + ": " + docErrorBody(response));
+                                Toast.makeText(QuanLyTaiKhoanActivity.this, "Tạo tài khoản thất bại: " + response.code(), Toast.LENGTH_SHORT).show();
                             }
                         }
 
@@ -765,80 +838,90 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showChonNhaMayDialog(Integer[] selectedNhaMayId, EditText edtNhaMay) {
+    private void showChonNhaMayDialog(Integer[] selectedHolder, EditText target) {
         List<String> labels = new ArrayList<>();
         labels.add("Không gắn nhà máy");
-        for (FactoryOption opt : danhSachNhaMay) {
+        int checked = 0;
+        for (int i = 0; i < danhSachNhaMay.size(); i++) {
+            FactoryOption opt = danhSachNhaMay.get(i);
             labels.add(opt.label);
+            if (selectedHolder[0] != null && selectedHolder[0] == opt.id) {
+                checked = i + 1;
+            }
         }
 
         new AlertDialog.Builder(this)
                 .setTitle("Chọn nhà máy")
-                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                .setSingleChoiceItems(labels.toArray(new String[0]), checked, (dialog, which) -> {
                     if (which == 0) {
-                        selectedNhaMayId[0] = null;
-                        edtNhaMay.setText("");
+                        selectedHolder[0] = null;
+                        target.setText("");
                     } else {
                         FactoryOption opt = danhSachNhaMay.get(which - 1);
-                        selectedNhaMayId[0] = opt.id;
-                        edtNhaMay.setText(opt.label);
+                        selectedHolder[0] = opt.id;
+                        target.setText(opt.label);
                     }
+                    dialog.dismiss();
                 })
+                .setNegativeButton("Hủy", null)
                 .show();
     }
 
     private EditText taoOnhapDialog(String hint, int inputType, int bottomMargin) {
         EditText edt = new EditText(this);
         edt.setHint(hint);
-        edt.setTextColor(getColor(R.color.chu_chinh));
-        edt.setHintTextColor(getColor(R.color.chu_phu));
-        edt.setBackgroundResource(R.drawable.nen_the_trang);
-        int pad = (int) (12 * getResources().getDisplayMetrics().density);
-        edt.setPadding(pad, pad, pad, pad);
-        if (inputType != 0) edt.setInputType(inputType);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = bottomMargin;
-        edt.setLayoutParams(lp);
+        if (inputType != InputType.TYPE_NULL) {
+            edt.setInputType(inputType);
+        }
+        if (bottomMargin > 0) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = bottomMargin;
+            edt.setLayoutParams(lp);
+        }
         return edt;
     }
 
     private String dinhDangVaiTro(String vaiTro) {
-        if (TextUtils.isEmpty(vaiTro)) return "Nhân viên căn tin";
-        if (VAI_TRO_CAN_TIN.equalsIgnoreCase(vaiTro.trim())) return "Nhân viên căn tin";
-        return vaiTro.trim();
+        if (VAI_TRO_CAN_TIN.equalsIgnoreCase(vaiTro)) return "Nhân viên căn tin";
+        return TextUtils.isEmpty(vaiTro) ? "Nhân viên" : vaiTro;
     }
 
-    private String layChuoi(JsonObject obj, String... keys) {
-        for (String k : keys) {
-            if (obj.has(k) && !obj.get(k).isJsonNull() && obj.get(k).isJsonPrimitive()) {
-                return obj.get(k).getAsString();
-            }
+    private String layChuoi(JsonObject o, String k1, String k2) {
+        return layChuoi(o, k1, k2, "");
+    }
+
+    private String layChuoi(JsonObject o, String k1, String k2, String macDinh) {
+        if (o.has(k1) && !o.get(k1).isJsonNull() && o.get(k1).isJsonPrimitive()) {
+            return o.get(k1).getAsString().trim();
         }
-        return "";
+        if (o.has(k2) && !o.get(k2).isJsonNull() && o.get(k2).isJsonPrimitive()) {
+            return o.get(k2).getAsString().trim();
+        }
+        return macDinh;
     }
 
-    private boolean layBoolean(JsonObject obj, String key1, String key2, boolean defVal) {
-        for (String k : new String[]{key1, key2}) {
-            if (obj.has(k) && !obj.get(k).isJsonNull()) {
-                JsonElement el = obj.get(k);
-                if (el.isJsonPrimitive()) {
-                    if (el.getAsJsonPrimitive().isBoolean()) return el.getAsBoolean();
-                    String s = el.getAsString().trim();
-                    if ("1".equals(s) || "true".equalsIgnoreCase(s)) return true;
-                    if ("0".equals(s) || "false".equalsIgnoreCase(s)) return false;
+    private boolean layBoolean(JsonObject o, String k1, String k2, boolean macDinh) {
+        for (String k : new String[]{k1, k2}) {
+            if (o.has(k) && !o.get(k).isJsonNull() && o.get(k).isJsonPrimitive()) {
+                try {
+                    return o.get(k).getAsBoolean();
+                } catch (Exception ignored) {
+                    String s = o.get(k).getAsString().trim().toLowerCase();
+                    if ("active".equals(s) || "1".equals(s) || "true".equals(s)) return true;
+                    if ("inactive".equals(s) || "locked".equals(s) || "0".equals(s) || "false".equals(s)) return false;
                 }
             }
         }
-        return defVal;
+        return macDinh;
     }
 
     private String docErrorBody(Response<?> response) {
-        try (ResponseBody err = response.errorBody()) {
-            return err != null ? err.string() : "";
+        try {
+            if (response.errorBody() != null) return response.errorBody().string();
         } catch (Exception ignored) {
-            return "";
         }
+        return "";
     }
 
     private class TaiKhoanListAdapter extends BaseAdapter {
@@ -848,7 +931,7 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
         }
 
         @Override
-        public Object getItem(int position) {
+        public TaiKhoanItem getItem(int position) {
             return danhSach.get(position);
         }
 
@@ -859,49 +942,20 @@ public class QuanLyTaiKhoanActivity extends AppCompatActivity {
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
-            TaiKhoanItem item = danhSach.get(position);
-            int pad = (int) (12 * getResources().getDisplayMetrics().density);
-
-            LinearLayout card = (convertView instanceof LinearLayout) ? (LinearLayout) convertView : new LinearLayout(QuanLyTaiKhoanActivity.this);
-            card.removeAllViews();
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackgroundResource(R.drawable.nen_the_trang);
-            card.setPadding(pad, pad, pad, pad);
-
-            LinearLayout topRow = new LinearLayout(QuanLyTaiKhoanActivity.this);
-            topRow.setOrientation(LinearLayout.HORIZONTAL);
-            topRow.setGravity(Gravity.CENTER_VERTICAL);
-
-            TextView tvTen = new TextView(QuanLyTaiKhoanActivity.this);
-            tvTen.setText(TextUtils.isEmpty(item.hoTen) ? item.tenDangNhap : item.hoTen);
-            tvTen.setTypeface(null, Typeface.BOLD);
-            tvTen.setTextSize(15f);
-            tvTen.setTextColor(getColor(R.color.chu_chinh));
-            tvTen.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-            TextView tvBadge = new TextView(QuanLyTaiKhoanActivity.this);
-            tvBadge.setText(item.trangThai ? "Hoạt động" : "Đã khóa");
-            tvBadge.setTextSize(12f);
-            tvBadge.setTypeface(null, Typeface.BOLD);
-            tvBadge.setBackgroundResource(item.trangThai ? R.drawable.nhan_xanh_la : R.drawable.nhan_cam);
-            tvBadge.setTextColor(getColor(item.trangThai ? R.color.xanh_thanh_cong : R.color.cam_canh_bao));
-            int bPadH = (int) (8 * getResources().getDisplayMetrics().density);
-            int bPadV = (int) (3 * getResources().getDisplayMetrics().density);
-            tvBadge.setPadding(bPadH, bPadV, bPadH, bPadV);
-
-            topRow.addView(tvTen);
-            topRow.addView(tvBadge);
-            card.addView(topRow);
-
-            TextView tvSub = new TextView(QuanLyTaiKhoanActivity.this);
-            String nmText = TextUtils.isEmpty(item.nhaMayId) ? "Chưa gắn NM" : ("NM #" + item.nhaMayId);
-            tvSub.setText(item.tenDangNhap + " • " + dinhDangVaiTro(item.vaiTro) + " • " + nmText);
-            tvSub.setTextSize(13f);
-            tvSub.setTextColor(getColor(R.color.chu_phu));
-            tvSub.setPadding(0, (int) (6 * getResources().getDisplayMetrics().density), 0, 0);
-            card.addView(tvSub);
-
-            return card;
+            View row = convertView;
+            if (row == null) {
+                row = LayoutInflater.from(QuanLyTaiKhoanActivity.this)
+                        .inflate(android.R.layout.simple_list_item_2, parent, false);
+            }
+            TaiKhoanItem item = getItem(position);
+            TextView t1 = row.findViewById(android.R.id.text1);
+            TextView t2 = row.findViewById(android.R.id.text2);
+            String ten = TextUtils.isEmpty(item.hoTen) ? ("Tài khoản #" + item.id) : item.hoTen;
+            String nm = TextUtils.isEmpty(item.nhaMayId) ? "Không gắn NM" : ("NM #" + item.nhaMayId);
+            String tt = item.trangThai ? "Hoạt động" : "Ngừng hoạt động";
+            t1.setText(ten + " (" + tt + ")");
+            t2.setText(item.tenDangNhap + " • " + nm);
+            return row;
         }
     }
 }
