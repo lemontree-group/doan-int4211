@@ -10,7 +10,8 @@ const VALID_SEVERITIES = [
 const VALID_STATUSES = [
     'CHUA_XU_LY',
     'DANG_XU_LY',
-    'DA_XU_LY'
+    'DA_XU_LY',
+    'TU_CHOI'
 ];
 
 const isValidId = (value) =>
@@ -25,6 +26,49 @@ const isValidDate = (value) => {
 
     return !Number.isNaN(date.getTime()) &&
         date.toISOString().slice(0, 10) === value;
+};
+
+const normalizeStatus = (value) => {
+    const status = String(value ?? '').trim().toUpperCase();
+
+    if ([
+        'CHUA_XU_LY',
+        'DA_TIEP_NHAN',
+        'MOI',
+        'NEW',
+        'PENDING'
+    ].includes(status)) {
+        return 'CHUA_XU_LY';
+    }
+
+    if ([
+        'DANG_XU_LY',
+        'PROCESSING',
+        'IN_PROGRESS'
+    ].includes(status)) {
+        return 'DANG_XU_LY';
+    }
+
+    if ([
+        'DA_XU_LY',
+        'DA_GIAI_QUYET',
+        'DONE',
+        'RESOLVED'
+    ].includes(status)) {
+        return 'DA_XU_LY';
+    }
+
+    if ([
+        'TU_CHOI',
+        'REJECTED',
+        'REJECT',
+        'CANCELLED',
+        'CANCELED'
+    ].includes(status)) {
+        return 'TU_CHOI';
+    }
+
+    return null;
 };
 
 const handleError = (res, error) => {
@@ -187,14 +231,16 @@ const updateFeedbackStatus = async (req, res) => {
             });
         }
 
-        const trangThai =
+        const rawTrangThai =
             req.body?.trang_thai_xu_ly ??
-            req.body?.trang_thai;
+            req.body?.trang_thai ??
+            req.body?.status;
+        const trangThai = normalizeStatus(rawTrangThai);
 
-        if (!VALID_STATUSES.includes(trangThai)) {
+        if (!trangThai || !VALID_STATUSES.includes(trangThai)) {
             return res.status(400).json({
                 success: false,
-                message: 'Trạng thái phải là CHUA_XU_LY, DANG_XU_LY hoặc DA_XU_LY'
+                message: 'Trạng thái phải là CHUA_XU_LY, DANG_XU_LY, DA_XU_LY hoặc TU_CHOI'
             });
         }
 

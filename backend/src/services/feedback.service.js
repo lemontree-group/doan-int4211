@@ -23,6 +23,7 @@ const createFeedback = async ({ nhaMayId, noiDung, mucDo }) => {
             noi_dung,
             muc_do,
             trang_thai_xu_ly,
+            trang_thai_xu_ly AS status,
             created_at,
             created_at_vn;
     `;
@@ -74,6 +75,7 @@ const getFeedbacks = async ({ nhaMayId, tuNgay, denNgay, mucDo, trangThai }) => 
             pa.noi_dung,
             pa.muc_do,
             pa.trang_thai_xu_ly,
+            pa.trang_thai_xu_ly AS status,
             pa.created_at,
             pa.created_at_vn
         FROM public.phan_anh pa
@@ -120,6 +122,7 @@ const updateFeedbackStatus = async ({
             noi_dung,
             muc_do,
             trang_thai_xu_ly,
+            trang_thai_xu_ly AS status,
             created_at,
             created_at_vn;
     `;
